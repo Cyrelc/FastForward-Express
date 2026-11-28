@@ -200,7 +200,8 @@ class InvoiceRepo {
                 'send_paper_invoices'
             )->groupBy('invoices.invoice_id');
 
-        if($myAccounts) {
+        // null means staff; an account user's list is always restricted, even when it is empty
+        if($myAccounts !== null) {
             $invoices->whereIn('invoices.account_id', $myAccounts);
             // Account users may only ever see finalized invoices (mirrors InvoicePolicy::view)
             $invoices->where('invoices.finalized', true);

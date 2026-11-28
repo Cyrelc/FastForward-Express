@@ -43,7 +43,7 @@ class InvoiceController extends Controller {
 
         if($user->can('invoices.view.*.*') || $user->can('invoices.edit.*.*'))
             $invoices = $invoiceRepo->ListAll(null);
-        else if($user->accountUsers && $user->hasAnyPermission('invoices.view.my', 'invoices.view.children'))
+        else if($user->isAccountUser() && $user->hasAnyPermission('invoices.view.my', 'invoices.view.children'))
             $invoices = $invoiceRepo->ListAll($accountRepo->GetMyAccountIds($user, $user->can('invoices.view.children')));
 
         $queries = $queryRepo->GetByTable('invoices');

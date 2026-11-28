@@ -12,7 +12,7 @@ class RatesheetRepo {
         $user = Auth::user();
 
         $accountRepo = new AccountRepo();
-        $this->myAccountIds = $user->accountUsers ? $accountRepo->GetMyAccountIds($user, $user->can('bills.view.basic.children')) : null;
+        $this->myAccountIds = $accountRepo->GetScopedAccountIds($user, $user->can('bills.view.basic.children'));
     }
 
     public function DeleteZone($zoneId) {
@@ -111,7 +111,7 @@ class RatesheetRepo {
 
         $ratesheets = Ratesheet::select($fieldArray);
 
-        if($this->myAccountIds) {
+        if($this->myAccountIds !== null) {
             $accountRepo = new AccountRepo();
             $paymentRepo = new PaymentRepo();
             $accountPaymentType = $paymentRepo->GetAccountPaymentType();

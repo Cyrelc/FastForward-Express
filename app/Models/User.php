@@ -51,10 +51,19 @@ class User extends Authenticatable {
         return $this->hasMany(AccountUser::class);
     }
 
+    /**
+     * Whether this user logs in on behalf of one or more customer accounts (as opposed to an employee).
+     * Use this rather than testing `$user->accountUsers` or `$user->accountUsers()` directly: an empty
+     * Collection and a relation object are both truthy, so those checks treated every user as an account user.
+     */
+    public function isAccountUser(): bool {
+        return $this->accountUsers->isNotEmpty();
+    }
+
     public function getContactAttribute() {
         if($this->employee)
             return $this->employee->contact;
-        else if(count($this->accountUsers) > 0)
+        else if($this->isAccountUser())
             return $this->accountUsers[0]->contact;
         else
             return false;
@@ -63,7 +72,7 @@ class User extends Authenticatable {
     public function displayName() {
         if($this->employee) {
             return $this->employee->contact->display_name();
-        } else if ($this->accountUsers) {
+        } else if ($this->isAccountUser()) {
             return $this->accountUsers[0]->contact->display_name();
         } else
             return $this->email;

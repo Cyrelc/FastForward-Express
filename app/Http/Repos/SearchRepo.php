@@ -27,7 +27,7 @@ class SearchRepo {
 
         $accountRepo = new AccountRepo();
 
-        $myAccounts = $this->user->accountUsers ? $accountRepo->GetMyAccountIds($this->user, $this->user->can('accounts.view.basic.children')) : null;
+        $myAccounts = $accountRepo->GetScopedAccountIds($this->user, $this->user->can('accounts.view.basic.children'));
 
         $accounts = Account::where(function($query) use ($searchTerm) {
                 $words = preg_split('/[\s+\-<>()~*"@]+/', $searchTerm, -1, PREG_SPLIT_NO_EMPTY);
@@ -47,7 +47,7 @@ class SearchRepo {
                 DB::raw('"Account" as result_type')
             );
 
-        if($myAccounts)
+        if($myAccounts !== null)
             $accounts->whereIn('account_id', $myAccounts);
 
         return $accounts->get()->toArray();
@@ -59,7 +59,7 @@ class SearchRepo {
 
         $accountRepo = new AccountRepo();
 
-        $myAccounts = $this->user->accountUsers ? $accountRepo->GetMyAccountIds($this->user, $this->user->can('accounts.view.basic.children')) : null;
+        $myAccounts = $accountRepo->GetScopedAccountIds($this->user, $this->user->can('accounts.view.basic.children'));
 
         $accountUsers = EmailAddress::leftJoin('contacts', 'contacts.contact_id', 'email_addresses.contact_id')
             ->rightJoin('account_users', 'account_users.contact_id', 'contacts.contact_id')
@@ -76,7 +76,7 @@ class SearchRepo {
                 DB::raw('"Account User" as result_type'),
             );
 
-        if($myAccounts)
+        if($myAccounts !== null)
             $accountUsers->whereIn('account_id', $myAccounts);
 
         return $accountUsers->get()->toArray();
@@ -87,7 +87,7 @@ class SearchRepo {
             return [];
 
         $accountRepo = new AccountRepo();
-        $myAccounts = $this->user->accountUsers ? $accountRepo->GetMyAccountIds($this->user, $this->user->can('bills.view.basic.children')) : null;
+        $myAccounts = $accountRepo->GetScopedAccountIds($this->user, $this->user->can('bills.view.basic.children'));
 
         $bills = Charge::leftJoin('bills', 'bills.bill_id', 'charges.bill_id')
             ->leftJoin('accounts as charge_account', 'charge_account.account_id', 'charges.charge_account_id')
@@ -113,7 +113,7 @@ class SearchRepo {
                 DB::raw('"Bill" as result_type'),
             );
 
-        if($myAccounts)
+        if($myAccounts !== null)
             $bills->whereIn('charges.charge_account_id', $myAccounts);
 
         return $bills->get()->toArray();

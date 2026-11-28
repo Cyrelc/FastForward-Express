@@ -91,7 +91,8 @@ class AccountController extends Controller {
         if($req->user()->cannot('viewPayments', $account))
             abort(403);
 
-        $filterBy = ['column' => 'charge_account_id', 'value' => $req->account_id];
+        // The account the policy check above authorized, not one named in the request body
+        $filterBy = ['column' => 'charge_account_id', 'value' => $account->account_id];
         $bills = $chartModelFactory->GetMonthlyBills('month', $req->start_date, $req->end_date, 'delivery_type', $req->summationType, $filterBy);
 
         return json_encode($bills);
@@ -148,7 +149,7 @@ class AccountController extends Controller {
         $accountRepo = new Repos\AccountRepo();
         $queryRepo = new Repos\QueryRepo();
 
-        if(count($user->accountUsers) > 0)
+        if(count($user->isAccountUser()) > 0)
             $model = $accountRepo->ListAll($user, $user->can('viewChildAccounts', $accountRepo->GetById($user->accountUsers[0]->account_id)));
         else if($user->employee || $user->hasRole('superAdmin'))
             $model = $accountRepo->ListAll(null);
@@ -163,8 +164,6 @@ class AccountController extends Controller {
     }
 
     public function store(Request $req) {
-        DB::beginTransaction();
-
         $partialsRules = new Validation\PartialsValidationRules();
         $accountsRules = new Validation\AccountValidationRules();
 
@@ -189,7 +188,14 @@ class AccountController extends Controller {
         $validationRules = $acctRules['rules'];
         $validationMessages = $acctRules['messages'];
 
-        if($oldAccount ? $accountPermissions['editBasic'] : $accountPermissions['create']) {
+        // Address IDs only reach the database when the user can edit basic fields (see AccountCollector and
+        // AccountRepo::Update); otherwise these keep the account's current values
+        $canEditAddresses = $oldAccount ? $accountPermissions['editBasic'] : $accountPermissions['create'];
+        $shippingId = $oldAccount ? $oldAccount->shipping_address_id : null;
+        $billingId = $oldAccount ? $oldAccount->billing_address_id : null;
+        $useSeparateBillingAddress = $billingId !== null;
+
+        if($canEditAddresses) {
             $addrRules = $partialsRules->GetAddressMinValidationRules($req, 'shipping_address', 'Shipping');
             $validationRules = array_merge($validationRules, $addrRules['rules']);
             $validationMessages = array_merge($validationMessages, $addrRules['messages']);
@@ -201,9 +207,16 @@ class AccountController extends Controller {
                 $validationRules = array_merge($validationRules, $billingAddressRules['rules']);
                 $validationMessages = array_merge($validationMessages, $billingAddressRules['messages']);
             }
+        }
 
-            $this->validate($req, $validationRules, $validationMessages);
+        // Always validate. GetValidationRules already holds only the rules for the sections this user can edit, so
+        // invoicing-only or advanced-only editors are not asked for fields they cannot submit; this call used to sit
+        // inside the address branch above, so those editors saved with no validation at all
+        $this->validate($req, $validationRules, $validationMessages);
 
+        DB::beginTransaction();
+
+        if($canEditAddresses) {
             //BEGIN shipping address
             $addrCollector = new \App\Http\Collectors\AddressCollector();
             $shipping = $addrCollector->collectWithPrefix($req, 'shipping_address', $oldAccount ? $oldAccount->shipping_address_id : null);
@@ -238,7 +251,7 @@ class AccountController extends Controller {
         else
             $accountId = $accountRepo->Insert($account)->account_id;
         // Due to foreign key constraints, we check whether the billing address needs to be deleted AFTER updating the account and setting it to NULL
-        if ($oldAccount && !$useSeparateBillingAddress && $oldAccount->billing_address_id != null)
+        if ($canEditAddresses && $oldAccount && !$useSeparateBillingAddress && $oldAccount->billing_address_id != null)
             $addressRepo->Delete($oldAccount->billing_address_id);
 
         //BEGIN invoice sort order

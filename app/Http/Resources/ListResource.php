@@ -66,7 +66,7 @@ class ListResource extends JsonResource {
                 $lists['repeat_intervals'] = Selection::where('type', 'repeat_interval')->select('name as label', 'selection_id as value')->get();
                 $lists['charge_types'] = Selection::where('type', 'charge_type')->select('name as label', 'selection_id as value')->get();
             }
-        } else if(count($authUser->accountUsers) > 0 ) {
+        } else if($authUser->isAccountUser()) {
             $accountRepo = new \App\Http\Repos\AccountRepo();
             $lists['accounts'] = $accountRepo->List($authUser, $authUser->can('viewChildAccounts', $accountRepo->GetById($authUser->accountUsers[0]->account_id)));
         }

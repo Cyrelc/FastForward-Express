@@ -14,7 +14,7 @@ class UserPolicy
     public function linkUser(User $user, User $targetUser) {
         if($user->hasAnyPermission('accountUsers.create.*.*', 'accountUsers.edit.*.*'))
             return true;
-        else if($user->accountUsers && $user->hasAnyPermission('accountUsers.create.my', 'accountUsers.create.children')) {
+        else if($user->isAccountUser() && $user->hasAnyPermission('accountUsers.create.my', 'accountUsers.create.children')) {
             $accountRepo = new Repos\AccountRepo();
             $myAccounts = $accountRepo->GetMyAccountIds($user, $user->can('accountUsers.create.children'));
             foreach($targetUser->accountUsers as $targetAccountUser)
@@ -36,9 +36,9 @@ class UserPolicy
             return true;
         else if($targetUser->employee) {
             return $user->hasAnyPermission('employees.edit.*.*');
-        } else if ($user->employee && $targetUser->accountUsers) {
+        } else if ($user->employee && $targetUser->isAccountUser()) {
             return $user->hasAnyPermission('accountUsers.edit.*.*');
-        } else if($targetUser->accountUsers && $user->hasAnyPermission('accountUsers.edit.permissions.my', 'accountUsers.edit.permissions.children')) {
+        } else if($targetUser->isAccountUser() && $user->hasAnyPermission('accountUsers.edit.permissions.my', 'accountUsers.edit.permissions.children')) {
             $accountRepo = new Repos\AccountRepo();
             $myAccountIds = $accountRepo->GetMyAccountIds($user, $user->can('accountUsers.edit.permissions.children'));
             foreach($targetUser->accountUsers as $targetAccountUser)

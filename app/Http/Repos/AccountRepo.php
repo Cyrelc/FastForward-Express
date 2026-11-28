@@ -158,12 +158,29 @@ class AccountRepo {
         foreach($accountUsers as $accountUser)
             $accountIds[] = $accountUser->account_id;
 
-        $accounts = Account::whereIn('account_id', $accountIds);
-        if($withChildren)
-            $accounts->orWhereIn('parent_account_id', $accountIds);
-        $accounts->where('active', true);
+        // Grouped so the OR stays inside the active filter: ungrouped, SQL read it as
+        // "own account OR (child account AND active)", which returned inactive own accounts
+        $accounts = Account::where('active', true)
+            ->where(function($query) use ($accountIds, $withChildren) {
+                $query->whereIn('account_id', $accountIds);
+                if($withChildren)
+                    $query->orWhereIn('parent_account_id', $accountIds);
+            });
 
         return $accounts->pluck('account_id')->toArray();
+    }
+
+    /**
+     * The account IDs a user's list and search queries must be restricted to.
+     * Returns null for a user who is not an account user (an employee): their queries are not restricted by account.
+     * Returns an array, possibly empty, for an account user. Callers must apply it whenever it is not null; an empty
+     * array has to match nothing. Skipping the filter when the array is empty showed account users every account's data.
+     */
+    public function GetScopedAccountIds($user, $withChildren = false) {
+        if(!$user || !$user->isAccountUser())
+            return null;
+
+        return $this->GetMyAccountIds($user, $withChildren);
     }
 
     public function GetMyAccountsStructured($user) {
@@ -311,7 +328,7 @@ class AccountRepo {
             'account_id as value'
         );
 
-        if($user && $user->accountUsers)
+        if($user && $user->isAccountUser())
             $accounts->whereIn('account_id', $this->GetMyAccountIds($user, $withChildren));
 
         return $accounts->get();
@@ -364,7 +381,7 @@ class AccountRepo {
                 'accounts.created_at as created_at'
             );
 
-        if($user && $user->accountUsers)
+        if($user && $user->isAccountUser())
             $accounts->whereIn('accounts.account_id', $this->GetMyAccountIds($user, $withChildren));
 
         $filteredAccounts = QueryBuilder::for($accounts)

@@ -167,7 +167,7 @@ class BillController extends Controller {
         $table = $billModelFactory->BuildTable($req);
 
         $customFieldNames = [];
-        if($req->user()->accountUsers()) {
+        if($req->user()->isAccountUser()) {
             $accountRepo = new Repos\AccountRepo();
             foreach($req->user()->accountUsers as $accountUser)
                 $customFieldNames[] = $accountRepo->GetById($accountUser->account_id)->custom_field;
@@ -292,7 +292,7 @@ class BillController extends Controller {
         if((!$req->bill_id && $permissions['createFull']) || (isset($permissions['editBilling']) && $permissions['editBilling'])) {
             $charges = $billCollector->CollectCharges($req, $bill->bill_id);
             $warnings = $this->handleCharges($charges, $warnings);
-        } else if(!$oldBill && $req->user()->accountUsers()) {
+        } else if(!$oldBill && $req->user()->isAccountUser()) {
             $charges = $billCollector->CreateChargeForAccountUser($req, $bill->bill_id);
             $warnings = $this->handleCharges($charges, $warnings);
         }

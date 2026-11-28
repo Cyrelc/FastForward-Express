@@ -35,7 +35,7 @@ class GenerateRepeatingBills extends Command {
 
         activity('system_scheduler')->log('Running daily and weekly recurring bills');
         $repeatingBills = $billRepo->GetRepeatingBillsForToday();
-        if(!$repeatingBills) {
+        if($repeatingBills->isEmpty()) {
             activity('system_scheduler')->log('No repeating bills found for today');
             return;
         }

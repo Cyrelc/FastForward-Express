@@ -26,7 +26,7 @@ class AccountPolicy {
         // Employee::$permissionsMap); this used to check 'accountUsers.create.*', which does not exist
         if($user->can('accountUsers.create.*.*'))
             return true;
-        else if($user->accountUsers && $user->hasAnyPermission('accountUsers.create.my', 'accountUsers.create.children')) {
+        else if($user->isAccountUser() && $user->hasAnyPermission('accountUsers.create.my', 'accountUsers.create.children')) {
             $accountRepo = new Repos\AccountRepo();
             return in_array($account->account_id, $accountRepo->GetMyAccountIds($user, $user->can('accountUsers.create.children')));
         } else
@@ -53,7 +53,7 @@ class AccountPolicy {
 
     public function viewAny(User $user) {
         return $user->hasAnyPermission('accounts.view.*.*', 'accounts.edit.*.*', 'accounts.view.basic.*', 'accounts.edit.basic.*') ||
-            count($user->accountUsers) != 0;
+            $user->isAccountUser();
     }
 
     /**
@@ -66,7 +66,7 @@ class AccountPolicy {
     public function view(User $user, Account $account) {
         if($user->hasAnyPermission('accounts.view.*.*', 'accounts.edit.*.*', 'accounts.view.basic.*', 'accounts.edit.basic.*'))
             return true;
-        else if($user->accountUsers) {
+        else if($user->isAccountUser()) {
             $accountRepo = new Repos\AccountRepo();
             return in_array($account->account_id, $accountRepo->GetMyAccountIds($user, $user->hasAnyPermission('accounts.view.basic.children', 'accounts.edit.basic.children', 'accounts.edit.invoicing.children', 'accounts.view.invoicing.children')));
         } else
@@ -83,7 +83,7 @@ class AccountPolicy {
     public function viewAccountUsers(User $user, Account $account) {
         if($user->hasAnyPermission('accountUsers.view.*.*', 'accountUsers.edit.*.*'))
             return true;
-        else if($user->accountUsers && $user->hasAnyPermission('accountUsers.view.basic.my', 'accountUsers.edit.basic.my', 'accountUsers.view.basic.children', 'accountUsers.edit.basic.children')) {
+        else if($user->isAccountUser() && $user->hasAnyPermission('accountUsers.view.basic.my', 'accountUsers.edit.basic.my', 'accountUsers.view.basic.children', 'accountUsers.edit.basic.children')) {
             $accountRepo = new Repos\AccountRepo();
             return in_array($account->account_id, $accountRepo->GetMyAccountIds($user, $user->hasAnyPermission('accountUsers.view.basic.children', 'accountUsers.edit.basic.children')));
         }
@@ -100,7 +100,7 @@ class AccountPolicy {
     public function viewActivityLog(User $user, Account $account) {
         if($user->hasAnyPermission('accounts.view.*.*', 'accounts.edit.*.*', 'accounts.view.activityLog.*'))
             return true;
-        else if($user->accountUsers && $user->hasAnyPermission('accounts.view.activityLog.my', 'accounts.view.activityLog.children')) {
+        else if($user->isAccountUser() && $user->hasAnyPermission('accounts.view.activityLog.my', 'accounts.view.activityLog.children')) {
             $accountRepo = new Repos\AccountRepo();
             return in_array($account->account_id, $accountRepo->GetMyAccountIds($user, $user->can('accounts.view.activityLog.children')));
         }
@@ -110,7 +110,7 @@ class AccountPolicy {
     public function viewBills(User $user, Account $account) {
         if($user->hasAnyPermission('bills.view.basic.*', 'bills.view.dispatch.*', 'bills.view.billing.*', 'bills.edit.basic.*', 'bills.edit.dispatch.*', 'bills.edit.billing.*'))
             return true;
-        else if($user->accountUsers && $user->hasAnyPermission('bills.view.basic.my', 'bills.view.basic.children')) {
+        else if($user->isAccountUser() && $user->hasAnyPermission('bills.view.basic.my', 'bills.view.basic.children')) {
             $accountRepo = new Repos\AccountRepo();
             return in_array($account->account_id, $accountRepo->GetMyAccountIds($user, $user->can('bills.view.basic.children')));
         }
@@ -120,7 +120,7 @@ class AccountPolicy {
     public function viewChildAccounts(User $user, Account $account) {
         if($user->hasAnyPermission('accounts.view.*.*', 'accounts.view.basic.*', 'accounts.edit.*.*'))
             return true;
-        else if($user->accountUsers && $user->hasAnyPermission(self::$permissionsWhichConveyViewChildren)) {
+        else if($user->isAccountUser() && $user->hasAnyPermission(self::$permissionsWhichConveyViewChildren)) {
             $accountRepo = new Repos\AccountRepo();
             return in_array($account->account_id, $accountRepo->GetMyAccountIds($user, $user->hasAnyPermission(self::$permissionsWhichConveyViewChildren)));
         }
@@ -130,7 +130,7 @@ class AccountPolicy {
     public function viewInvoices(User $user, Account $account) {
         if($user->hasAnyPermission('invoices.view.*.*', 'invoices.edit.*.*'))
             return true;
-        else if($user->accountUsers && $user->hasAnyPermission('invoices.view.my', 'invoices.view.children')) {
+        else if($user->isAccountUser() && $user->hasAnyPermission('invoices.view.my', 'invoices.view.children')) {
             $accountRepo = new Repos\AccountRepo();
             return in_array($account->account_id, $accountRepo->GetMyAccountIds($user, $user->can('invoices.view.children')));
         }
@@ -147,7 +147,7 @@ class AccountPolicy {
     public function viewPayments(User $user, Account $account) {
         if($user->hasAnyPermission('payments.view.*.*', 'payments.create.*.*'))
             return true;
-        else if($user->accountUsers && $user->hasAnyPermission('payments.view.my', 'payments.view.children')) {
+        else if($user->isAccountUser() && $user->hasAnyPermission('payments.view.my', 'payments.view.children')) {
             $accountRepo = new Repos\AccountRepo();
             return in_array($account->account_id, $accountRepo->GetMyAccountIds($user, $user->can('payments.view.children')));
         }
@@ -157,7 +157,7 @@ class AccountPolicy {
     public function updateAccountUsersBasic(User $user, Account $account) {
         if($user->can('accountUsers.edit.*.*'))
             return true;
-        else if($user->accountUsers && $user->hasAnyPermission('accountUsers.edit.basic.my', 'accountUsers.edit.basic.children')) {
+        else if($user->isAccountUser() && $user->hasAnyPermission('accountUsers.edit.basic.my', 'accountUsers.edit.basic.children')) {
             $accountRepo = new Repos\AccountRepo();
             return in_array($account->account_id, $accountRepo->GetMyAccountIds($user, $user->can('accountUsers.edit.basic.children')));
         }
@@ -167,7 +167,7 @@ class AccountPolicy {
     public function updateAccountUserPermissions(User $user, Account $account) {
         if($user->hasAnyPermission('accountUsers.edit.*.*'))
             return true;
-        else if($user->accountUsers && $user->hasAnyPermission('accountUsers.edit.permissions.my', 'accountUsers.edit.permissions.children')) {
+        else if($user->isAccountUser() && $user->hasAnyPermission('accountUsers.edit.permissions.my', 'accountUsers.edit.permissions.children')) {
             $accountRepo = new Repos\AccountRepo();
             return in_array($account->account_id, $accountRepo->GetMyAccountIds($user, $user->can('accountUsers.edit.permissions.children')));
         }
@@ -193,7 +193,7 @@ class AccountPolicy {
     public function updateBasic(User $user, Account $account) {
         if($user->hasAnyPermission('accounts.edit.*.*', 'accounts.edit.basic.*'))
             return true;
-        else if($user->accountUsers && $user->hasAnyPermission('accounts.edit.basic.my', 'accounts.edit.basic.children')) {
+        else if($user->isAccountUser() && $user->hasAnyPermission('accounts.edit.basic.my', 'accounts.edit.basic.children')) {
             $accountRepo = new Repos\AccountRepo();
             return in_array($account->account_id, $accountRepo->GetMyAccountIds($user, $user->can('accounts.edit.basic.children')));
         }
@@ -209,7 +209,7 @@ class AccountPolicy {
     public function updateInvoicing(User $user, Account $account) {
         if($user->hasAnyPermission('accounts.edit.*.*', 'accounts.edit.basic.*'))
             return true;
-        else if($user->accountUsers && $user->hasAnyPermission('accounts.edit.invoicing.my', 'accounts.edit.invoicing.children')) {
+        else if($user->isAccountUser() && $user->hasAnyPermission('accounts.edit.invoicing.my', 'accounts.edit.invoicing.children')) {
             $accountRepo = new Repos\AccountRepo();
             return in_array($account->account_id, $accountRepo->GetMyAccountIds($user, $user->can('accounts.edit.invoicing.children')));
         }
@@ -230,7 +230,7 @@ class AccountPolicy {
     public function updatePaymentMethods(User $user, Account $account) {
         if($user->hasAnyPermission('payments.create.*.*', 'payments.edit.*'))
             return true;
-        else if($user->accountUsers && $user->hasAnyPermission('payments.edit.my', 'payments.edit.children')) {
+        else if($user->isAccountUser() && $user->hasAnyPermission('payments.edit.my', 'payments.edit.children')) {
             $accountRepo = new Repos\AccountRepo();
             $myAccountIds = $accountRepo->GetMyAccountIds($user, $user->can('payments.edit.children'));
             if(in_array($account->account_id, $myAccountIds))

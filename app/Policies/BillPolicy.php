@@ -14,7 +14,7 @@ class BillPolicy
     public function copyBill(User $user, Bill $bill) {
         if($user->hasAnyPermission('bills.create.basic.*', 'bills.create.*.*'))
             return true;
-        else if($user->accountUsers && $this->billBelongsToMyAccounts($user, $bill))
+        else if($user->isAccountUser() && $this->billBelongsToMyAccounts($user, $bill))
             return true;
         return false;
     }
@@ -109,7 +109,7 @@ class BillPolicy
             return true;
         else if($user->employee && ($user->employee->employee_id === $bill->pickup_driver_id || $user->employee->employee_id === $bill->delivery_driver_id))
             return true;
-        else if($user->accountUsers && $this->billBelongsToMyAccounts($user, $bill))
+        else if($user->isAccountUser() && $this->billBelongsToMyAccounts($user, $bill))
             return true;
         return false;
     }
@@ -121,7 +121,7 @@ class BillPolicy
     public function viewCharges(User $user, Bill $bill) {
         if($user->hasAnyPermission('bills.view.billing.*', 'bills.edit.billing.*'))
             return true;
-        else if ($user->accountUsers && $this->billBelongsToMyAccounts($user, $bill) && $user->can('invoices.view.my'))
+        else if ($user->isAccountUser() && $this->billBelongsToMyAccounts($user, $bill) && $user->can('invoices.view.my'))
             return true;
     }
 
