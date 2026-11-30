@@ -18,11 +18,11 @@
         "jwadhams/json-logic-php": "^1.5",
         "madorin/matex": "^1.0",
         "spatie/laravel-permission": "^6.0",
-        "spatie/laravel-query-builder": "^5.2",
+        "spatie/laravel-query-builder": "^6.0",
         "myfarms/php-units-of-measure": "^2.0",
         "symfony/postmark-mailer": "^7.0",
         "symfony/http-client": "^7.0",
-        "laravel/framework": "^11.0",
+        "laravel/framework": "^12.0",
         "nunomaduro/collision": "^8.1",
         "ext-gd": "^8.2",
         "ext-simplexml": "^8.2",
@@ -35,7 +35,7 @@
     "require-dev": {
         "mockery/mockery": "^1.4.4",
         "filp/whoops": "~2.0",
-        "phpunit/phpunit": "^10.1"
+        "phpunit/phpunit": "^11.0"
     },
     "autoload": {
         "classmap": [

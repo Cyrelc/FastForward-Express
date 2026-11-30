@@ -1,8 +1,12 @@
 # Laravel 10 → 11 upgrade runbook
 
-Status: **done on branch `laravel-11`, not deployed.** Prod is on 10.50.5 (PHP 8.4). Target: Laravel 11.57.2.
+Status: **deployed** (Laravel 11.57.2, November 2026). Next: [LARAVEL_12_UPGRADE.md](LARAVEL_12_UPGRADE.md).
+
+**Missed by this review:** Laravel 11 joins the conditions of `orWhere([[...], [...]])` with OR instead of AND, which the
+upgrade guide doesn't list. Every bill load fetched about 188,000 log entries and ran out of memory on prod. Fixed in
+89c3fdb4 (`ActivityLogRepo`).
+
 **Prerequisite:** [STRIPE_UPGRADE.md](STRIPE_UPGRADE.md), deployed 2026-11-27 (Cashier 15, stripe-php 16).
-Next steps after this is stable: 11 → 12, then 12 → 13 (separate runbooks).
 
 ## How this was verified (2026-11-25)
 
