@@ -25,13 +25,11 @@ class RatesheetPolicy
      * Determine whether the user can run charges against a given ratesheet
      */
     public function getChargesFrom(User $user, Ratesheet $ratesheet) {
-        if($user->accountUsers) {
+        if($user->isAccountUser()) {
             $ratesheetRepo = new Repos\RatesheetRepo();
-            $myRatesheets = $ratesheetRepo->GetForBillsPage();
-            foreach($myRatesheets as $ratesheet)
-                if($ratesheet->ratesheet_id === $ratesheet->ratesheet_id)
-                    return true;
-            return false;
+            // The loop variable used to reuse the name $ratesheet, so it compared each ratesheet with itself and
+            // let account users price against any ratesheet
+            return $ratesheetRepo->GetForBillsPage()->contains('ratesheet_id', $ratesheet->ratesheet_id);
         }
         return $user->hasAnyPermission('bills.create.*.*', 'bills.create.basic.*');
     }

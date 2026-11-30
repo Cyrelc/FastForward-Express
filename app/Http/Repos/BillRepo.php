@@ -30,7 +30,7 @@ class BillRepo {
         $user = Auth::user() ?? auth('sanctum')->user();
 
         $accountRepo = new AccountRepo();
-        $this->myAccounts = $user->accountUsers ? $accountRepo->GetMyAccountIds($user, $user->can('bills.view.basic.children')) : null;
+        $this->myAccounts = $accountRepo->GetScopedAccountIds($user, $user->can('bills.view.basic.children'));
         $this->employeeId = $user->employee ? $user->employee->employee_id : null;
     }
 
@@ -75,8 +75,10 @@ class BillRepo {
         $newBill->time_picked_up = null;
         $newBill->time_pickup_scheduled = (new \DateTime())->setTime($pickupTime->format('H'), $pickupTime->format('i'));
         $newBill->time_ten_foured = null;
-        // remove driver info if user cannot create full bill
-        if($user->accountUsers) {
+        // Copies never carry drivers over, whoever makes them (staff, account users, or the repeating-bills job):
+        // dispatch assigns each copy fresh. This used to test $user->accountUsers, which is always truthy, so the
+        // drivers were always removed - that behaviour is kept deliberately (decided 2026-11-28)
+        {
             $newBill->delivery_driver_commission = null;
             $newBill->delivery_driver_id = null;
             $newBill->pickup_driver_commission = null;
@@ -668,7 +670,8 @@ class BillRepo {
             )
         );
 
-        if($this->myAccounts) {
+        // null means an employee; an account user's list is always restricted, even when it is empty
+        if($this->myAccounts !== null) {
             $bills->whereIn('charges.charge_account_id', $this->myAccounts);
         }
         else if($this->employeeId && Auth::user()->cannot('viewAll', Bill::class)) {

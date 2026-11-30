@@ -13,7 +13,7 @@ class ChargeRepo {
         $user = Auth::user();
         $accountRepo = new AccountRepo();
 
-        $this->myAccounts = $user->accountUsers ? $accountRepo->GetMyAccountIds($user, $user->can('bills.view.basic.children')) : null;
+        $this->myAccounts = $accountRepo->GetScopedAccountIds($user, $user->can('bills.view.basic.children'));
         $this->employeeId = $user->employee ? $user->employee->employee_id : null;
     }
 
@@ -84,7 +84,7 @@ class ChargeRepo {
             ] : []
         ));
 
-        if($this->myAccounts)
+        if($this->myAccounts !== null)
             $charges->whereIn('charges.charge_account_id', $this->myAccounts);
 
         return $charges->groupBy('charges.charge_id');

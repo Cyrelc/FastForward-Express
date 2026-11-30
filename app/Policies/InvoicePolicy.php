@@ -19,7 +19,7 @@ class InvoicePolicy
      */
     public function viewAny(User $user) {
         return $user->hasAnyPermission('invoices.view.*.*') ||
-            $user->accountUsers && $user->hasAnyPermission('invoices.view.my', 'invoices.view.children');
+            $user->isAccountUser() && $user->hasAnyPermission('invoices.view.my', 'invoices.view.children');
     }
 
     /**
@@ -32,7 +32,7 @@ class InvoicePolicy
     public function view(User $user, Invoice $invoice) {
         if($user->hasAnyPermission('invoices.view.*', 'invoices.edit.*'))
             return true;
-        else if($user->accountUsers && $user->hasAnyPermission('invoices.view.my', 'invoices.view.children') && $invoice->finalized) {
+        else if($user->isAccountUser() && $user->hasAnyPermission('invoices.view.my', 'invoices.view.children') && $invoice->finalized) {
             $accountRepo = new Repos\AccountRepo();
             return in_array($invoice->account_id, $accountRepo->GetMyAccountIds($user, $user->can('invoices.view.children')));
         }

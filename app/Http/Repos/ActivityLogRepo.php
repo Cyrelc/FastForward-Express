@@ -84,11 +84,11 @@ class ActivityLogRepo {
 
         // Same scoping as before: GetByBillId limits account users to their own accounts' charges. Deleted charges
         // get the same rule, using the account recorded in their "deleted" entry.
-        $myAccounts = $user->accountUsers ? (new AccountRepo())->GetMyAccountIds($user, $user->can('bills.view.basic.children')) : null;
+        $myAccounts = (new AccountRepo())->GetScopedAccountIds($user, $user->can('bills.view.basic.children'));
         $chargeIds = $chargeRepo->GetByBillId($billId)->pluck('charge_id')->all();
 
         $deletedChargeIds = $this->deletedSubjects('App\Models\Charge', 'bill_id', [$billId])
-            ->filter(fn($old) => !$myAccounts || in_array($old->charge_account_id ?? null, $myAccounts))
+            ->filter(fn($old) => $myAccounts === null || in_array($old->charge_account_id ?? null, $myAccounts))
             ->keys()->all();
         $allChargeIds = array_merge($chargeIds, $deletedChargeIds);
 
