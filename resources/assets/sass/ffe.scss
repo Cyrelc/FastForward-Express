@@ -93,3 +93,34 @@
     width: 100% !important;
     min-width: 0 !important;
 }
+
+/**
+ * Table toolbar submenus (Submenu in partials/Table.js): open to the left of their entry on hover, and stay open while
+ * something inside has focus (the Queries name box). Not .dropdown-item, whose :active colours would flash the whole
+ * entry, submenu included, on every click inside it.
+ */
+.table-submenu {
+    position: relative;
+    padding: var(--bs-dropdown-item-padding-y) var(--bs-dropdown-item-padding-x);
+    cursor: default;
+    white-space: nowrap;
+}
+
+.table-submenu:hover,
+.table-submenu:focus-within {
+    background-color: var(--bs-dropdown-link-hover-bg);
+}
+
+.table-submenu > .table-submenu-menu {
+    display: none;
+    position: absolute;
+    top: -5px;
+    right: 98%;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+.table-submenu:hover > .table-submenu-menu,
+.table-submenu:focus-within > .table-submenu-menu {
+    display: block;
+}
