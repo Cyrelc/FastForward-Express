@@ -1,5 +1,9 @@
 {
+    "name": "fastforward-express",
     "private": true,
+    "engines": {
+        "node": ">=24 <25"
+    },
     "scripts": {
         "analyze": "source-map-explorer 'public/compiled_js/app.js'",
         "dev": "npm run development",
