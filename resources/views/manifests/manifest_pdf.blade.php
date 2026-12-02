@@ -1,4 +1,5 @@
-<link rel="stylesheet" type="text/css" href={{public_path("css/manifest_pdf.css")}}>
+{{-- Inlined: Browsershot 5.5 blocks local files (file://) in html() renders. Our own compiled CSS, so unescaped is safe --}}
+<style>{!! file_get_contents(public_path("css/manifest_pdf.css")) !!}</style>
 <table style='overflow: visible'>
     <tbody>
         <tr>

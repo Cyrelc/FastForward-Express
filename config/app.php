@@ -2,7 +2,8 @@
 
 return [
 
-    'chrome_path' => env('CHROME_PATH', null),
+    // Chrome for PDF rendering; Puppeteer doesn't download its own (.puppeteerrc.cjs). See .env.example
+    'chrome_path' => env('CHROME_PATH', '/opt/google/chrome/chrome'),
     // Joins PDFs (poppler-utils)
     'pdfunite_path' => env('PDFUNITE_PATH', 'pdfunite'),
     /*

@@ -28,7 +28,7 @@
         "ext-curl": "^8.2",
         "ext-bcmath": "*",
         "fakerphp/faker": "*",
-        "spatie/browsershot": "^4.0"
+        "spatie/browsershot": "^5.5"
     },
     "require-dev": {
         "mockery/mockery": "^1.4.4",
