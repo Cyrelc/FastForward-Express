@@ -71,7 +71,7 @@
         "material-react-table": "^2.13.0",
         "mathjs": "^11.5.1",
         "polylabel": "^1.1.0",
-        "puppeteer": "^18.0.0",
+        "puppeteer": "^26.0.0",
         "pusher-js": "^6.0.3",
         "query-string": "^7.1.2",
         "rbush": "^3.0.1",

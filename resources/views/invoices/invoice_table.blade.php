@@ -1,4 +1,5 @@
-<link rel="stylesheet" type="text/css" href={{public_path("css/invoice_pdf.css")}}>
+{{-- Inlined: Browsershot 5.5 blocks local files (file://) in html() renders. Our own compiled CSS, so unescaped is safe --}}
+<style>{!! file_get_contents(public_path("css/invoice_pdf.css")) !!}</style>
 <div style='page-break-after: always'>
     <table style='width: 100%'>
         <td style='width: 40%; text-align: center'>
