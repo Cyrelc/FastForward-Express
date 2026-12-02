@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -11,10 +12,14 @@ use Symfony\Component\HttpFoundation\HeaderUtils;
 use ZipArchive;
 
 /**
- * Renders views (['body' => html, 'header' => html?, 'footer' => html?]) to PDF with Browsershot.
+ * Renders views (['body' => html, 'header' => html?, 'footer' => html?]) to PDF with headless Chrome.
  *
  * Each view is its own print job, because Chrome's header/footer (and its "Page X of Y") cover a whole job: one
  * render per invoice or manifest is what gives each its own header and page count.
+ *
+ * Batches: create() and createZip() render every view with one Chrome (resources/node/render-pdfs.cjs). Browsershot
+ * started node and Chrome again for each view, about 1.2s apiece before any rendering. createAsUnifiedHtml() is a
+ * single job, so it still uses Browsershot.
  *
  * Merging: pdfunite (poppler-utils) joins the files on disk. It keeps links, which FPDI dropped, and doesn't hold
  * every page in PHP's memory.
@@ -32,13 +37,13 @@ class PDFService {
         $tmpFolder = $this->makeTempFolder();
 
         try {
-            // Temp files are named by position, not key: keys can be names, and pdfunite needs them in order anyway
-            $paths = [];
-            foreach(array_values($views) as $index => $view)
-                $paths[] = $this->renderToFile($view, $tmpFolder . $index . '.pdf', $options);
-
-            if(count($paths) === 0)
+            if(count($views) === 0)
                 throw new InvalidArgumentException('No views to render');
+
+            // Temp files are named by position, not key: keys can be names, and pdfunite needs them in order anyway
+            $views = array_values($views);
+            $paths = array_map(fn($index) => $tmpFolder . $index . '.pdf', array_keys($views));
+            $this->renderAll($views, $paths, $options, $tmpFolder);
 
             if(count($paths) === 1)
                 return file_get_contents($paths[0]);
@@ -66,10 +71,15 @@ class PDFService {
             if($zip->open($zipPath, ZipArchive::OVERWRITE) !== true)
                 throw new RuntimeException('Unable to create zip file ' . $zipPath);
 
-            foreach($views as $name => $view) {
+            $paths = [];
+            foreach(array_keys($views) as $name) {
                 $name = preg_replace('/[^A-Za-z0-9_-]/', '', (string)$name) ?: Str::random(8);
-                $zip->addFile($this->renderToFile($view, $tmpFolder . $name . '.pdf', $options), $name . '.pdf');
+                $paths[$name] = $tmpFolder . $name . '.pdf';
             }
+            $this->renderAll(array_values($views), array_values($paths), $options, $tmpFolder);
+
+            foreach($paths as $name => $path)
+                $zip->addFile($path, $name . '.pdf');
 
             // Zip reads the added files on close, so this must happen before they're cleaned up
             if(!$zip->close())
@@ -156,19 +166,48 @@ class PDFService {
         return $browserShot;
     }
 
-    private function renderToFile($view, $path, $options) {
-        $browserShot = $this->browsershot($view['body'], $options);
+    /**
+     * Renders $views[i] to $paths[i], all with one Chrome. The same PDF options browsershot() sets.
+     */
+    private function renderAll(array $views, array $paths, $options, $tmpFolder) {
+        [$top, $right, $bottom, $left] = $options['margins'];
 
-        if(array_key_exists('header', $view) || array_key_exists('footer', $view))
-            $browserShot->showBrowserHeaderAndFooter();
-        if(array_key_exists('header', $view))
-            $browserShot->headerHtml($view['header']);
-        if(array_key_exists('footer', $view))
-            $browserShot->footerHtml($view['footer']);
+        $jobs = [];
+        foreach($views as $index => $view) {
+            // Views may arrive unrendered (Illuminate\View\View); the script needs strings
+            $job = ['html' => (string)$view['body'], 'path' => $paths[$index]];
+            if(array_key_exists('header', $view))
+                $job['headerTemplate'] = (string)$view['header'];
+            if(array_key_exists('footer', $view))
+                $job['footerTemplate'] = (string)$view['footer'];
+            $jobs[] = $job;
+        }
 
-        $browserShot->save($path);
+        $request = [
+            'chromePath' => config('app.chrome_path'),
+            'pdf' => [
+                'format' => 'Letter',
+                'printBackground' => true,
+                'landscape' => array_key_exists('landscape', $options),
+                'margin' => ['top' => $top . 'mm', 'right' => $right . 'mm', 'bottom' => $bottom . 'mm', 'left' => $left . 'mm'],
+            ],
+            'jobs' => $jobs,
+        ];
 
-        return $path;
+        // In the temp folder, so cleanUp() removes it with the PDFs
+        $requestPath = $tmpFolder . 'request.json';
+        file_put_contents($requestPath, json_encode($request, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE));
+
+        $started = microtime(true);
+        // Browsershot runs node with /usr/local/bin added to PATH; keep that, so Apache finds the same node
+        $result = Process::timeout(60 + 15 * count($jobs))
+            ->env(['PATH' => getenv('PATH') . ':/usr/local/bin'])
+            ->run(['node', resource_path('node/render-pdfs.cjs'), $requestPath]);
+
+        if($result->failed())
+            throw new RuntimeException('PDF render failed (exit ' . $result->exitCode() . '): ' . trim($result->errorOutput()));
+
+        Log::debug(sprintf('PDFService rendered %d PDF(s) in %.2fs', count($jobs), microtime(true) - $started));
     }
 
     private function merge(array $paths, string $outputPath) {
