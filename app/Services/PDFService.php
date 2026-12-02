@@ -2,40 +2,51 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 use RuntimeException;
 use Spatie\Browsershot\Browsershot;
-use Webklex\PDFMerger\Facades\PDFMergerFacade as PDFMerger;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use ZipArchive;
 
 /**
  * Renders views (['body' => html, 'header' => html?, 'footer' => html?]) to PDF with Browsershot.
+ *
+ * Each view is its own print job, because Chrome's header/footer (and its "Page X of Y") cover a whole job: one
+ * render per invoice or manifest is what gives each its own header and page count.
+ *
+ * Merging: pdfunite (poppler-utils) joins the files on disk. It keeps links, which FPDI dropped, and doesn't hold
+ * every page in PHP's memory.
  */
 class PDFService {
     private const DEFAULT_OPTIONS = [
-        'format' => 'Letter',
         'margins' => [20, 10, 20, 10],
-        'showBrowserHeaderAndFooter' => true
     ];
 
     /**
      * Renders each view to its own PDF and merges them, in order, into one. Returns the merged PDF's contents.
      */
-    public function create($fileName, $views, $options = []) {
+    public function create($views, $options = []) {
         $options = array_merge(self::DEFAULT_OPTIONS, $options);
         $tmpFolder = $this->makeTempFolder();
 
         try {
-            $pdfMerger = PDFMerger::init();
-            $pdfMerger->setFileName($fileName);
+            // Temp files are named by position, not key: keys can be names, and pdfunite needs them in order anyway
+            $paths = [];
+            foreach(array_values($views) as $index => $view)
+                $paths[] = $this->renderToFile($view, $tmpFolder . $index . '.pdf', $options);
 
-            foreach($views as $key => $view)
-                $pdfMerger->addPDF($this->renderToFile($view, $tmpFolder . $key . '.pdf', $options));
+            if(count($paths) === 0)
+                throw new InvalidArgumentException('No views to render');
 
-            $pdfMerger->merge();
+            if(count($paths) === 1)
+                return file_get_contents($paths[0]);
 
-            return $pdfMerger->output();
+            $mergedPath = $tmpFolder . 'merged.pdf';
+            $this->merge($paths, $mergedPath);
+
+            return file_get_contents($mergedPath);
         } finally {
             $this->cleanUp($tmpFolder);
         }
@@ -73,11 +84,9 @@ class PDFService {
         }
     }
 
-    public function createAsUnifiedHtml($fileName, $views, $options = []) {
+    public function createAsUnifiedHtml($views, $options = []) {
         $defaultOptions = [
-            'format' => 'Letter',
             'margins' => [0, 10, 20, 10],
-            'showBrowserHeaderAndFooter' => true
         ];
         $options = array_merge($defaultOptions, $options);
 
@@ -88,13 +97,9 @@ class PDFService {
             $htmlDocument .= $view['body'];
         }
 
-        $browserShot = Browsershot::html($htmlDocument)
-            ->format('Letter')
-            ->showBackground(true)
-            ->margins(...$options['margins']);
+        $browserShot = $this->browsershot($htmlDocument, $options);
 
-        if(array_key_exists('landscape', $options))
-            $browserShot->landscape();
+        // The header and footer come from the last view: callers pass one
         if(array_key_exists('header', $view) || array_key_exists('footer', $view))
             $browserShot->showBrowserHeaderAndFooter();
         if(array_key_exists('header', $view)) {
@@ -104,20 +109,56 @@ class PDFService {
         if(array_key_exists('footer', $view))
             $browserShot->footerHtml($view['footer']);
 
-        if(config('app.chrome_path') != null)
-            $browserShot->setChromePath(config('app.chrome_path'));
-
-        return $browserShot->pdf('testName');
+        return $browserShot->pdf();
     }
 
-    private function renderToFile($view, $path, $options) {
-        $browserShot = Browsershot::html($view['body'])
+    /**
+     * A download of the views: the PDF itself when there's only one, otherwise a zip of one PDF per view (see createZip).
+     */
+    public function downloadResponse($views, $zipName, $options = []) {
+        if(count($views) === 1)
+            return $this->response($this->create($views, $options), array_key_first($views) . '.pdf', 'attachment');
+
+        return response()->download($this->createZip($views, $options), $zipName)->deleteFileAfterSend(true);
+    }
+
+    /**
+     * A response that shows the PDF in the browser, named $fileName if the user saves it.
+     */
+    public function inlineResponse($contents, $fileName) {
+        return $this->response($contents, $fileName, 'inline');
+    }
+
+    private function response($contents, $fileName, $disposition) {
+        $fileName = str_replace(['/', '\\', '%', '"'], '', $fileName);
+        $asciiFallback = preg_replace('/[^\x20-\x7E]/', '', Str::ascii($fileName)) ?: 'document.pdf';
+
+        return response($contents)
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', HeaderUtils::makeDisposition($disposition, $fileName, $asciiFallback));
+    }
+
+    private function browsershot($html, $options) {
+        $browserShot = Browsershot::html($html)
             ->format('Letter')
             ->showBackground(true)
-            ->margins(...$options['margins']);
+            ->margins(...$options['margins'])
+            // Otherwise Browsershot runs `npm root -g` before every render (~0.3s each) to find puppeteer, which
+            // node resolves from the project's node_modules regardless
+            ->setNodeModulePath(base_path('node_modules'));
 
         if(array_key_exists('landscape', $options))
             $browserShot->landscape();
+
+        if(config('app.chrome_path') != null)
+            $browserShot->setChromePath(config('app.chrome_path'));
+
+        return $browserShot;
+    }
+
+    private function renderToFile($view, $path, $options) {
+        $browserShot = $this->browsershot($view['body'], $options);
+
         if(array_key_exists('header', $view) || array_key_exists('footer', $view))
             $browserShot->showBrowserHeaderAndFooter();
         if(array_key_exists('header', $view))
@@ -125,12 +166,16 @@ class PDFService {
         if(array_key_exists('footer', $view))
             $browserShot->footerHtml($view['footer']);
 
-        if(config('app.chrome_path') != null)
-            $browserShot->setChromePath(config('app.chrome_path'));
-
         $browserShot->save($path);
 
         return $path;
+    }
+
+    private function merge(array $paths, string $outputPath) {
+        $result = Process::timeout(120)->run([config('app.pdfunite_path'), ...$paths, $outputPath]);
+
+        if($result->failed())
+            throw new RuntimeException('pdfunite failed (exit ' . $result->exitCode() . '): ' . $result->errorOutput());
     }
 
     /**
