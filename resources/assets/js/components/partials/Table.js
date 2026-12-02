@@ -1,10 +1,9 @@
 import React, {Fragment, useEffect, useRef, useState} from 'react'
-import {Alert, Button, ButtonGroup, Card, Col, Container, FormControl, InputGroup, Row, Modal} from 'react-bootstrap'
+import {Alert, Button, ButtonGroup, Card, Col, Container, Dropdown, FormControl, InputGroup, Row, Modal} from 'react-bootstrap'
 import Select from 'react-select'
 import {useHistory, useLocation} from 'react-router-dom'
 import queryString from 'query-string'
 import {TabulatorFull as Tabulator} from 'tabulator-tables'
-import Dropdown from 'react-multilevel-dropdown'
 import {toast} from 'react-toastify'
 
 import {useAPI} from '../../contexts/APIContext'
@@ -30,6 +29,18 @@ const storageKeys = tableName => ({
  * "fresh visit, restore the last used (or default) query"
  */
 const tableNavigationState = {fromTableFilters: true}
+
+/**
+ * A toolbar menu entry that opens a submenu to its left on hover. It stays open while something inside it has focus,
+ * so the Queries name box doesn't close mid-typing when the mouse drifts. Styles: .table-submenu in ffe.scss
+ */
+const Submenu = ({title, style, children}) =>
+    <div className='table-submenu'>
+        <h6><i className='fas fa-caret-left'></i> {title}</h6>
+        <div className='table-submenu-menu dropdown-menu' style={style}>
+            {children}
+        </div>
+    </div>
 
 const filterKey = filter => `filter[${filter.db_field}]`
 
@@ -422,13 +433,11 @@ export default function Table(props) {
                                 </Col>
                                 <Col style={{textAlign: 'right'}}>
                                     <ButtonGroup>
-                                        <Dropdown
-                                            className='btn btn-secondary'
-                                            title={<div>View <i className='fas fa-caret-down' style={{paddingLeft: '5px'}} /></div>}
-                                        >
-                                            <Dropdown.Item>
-                                                <h6><i className='fas fa-caret-left'></i> Columns</h6>
-                                                <Dropdown.Submenu>
+                                        {/* autoClose='outside': both menus stay open while items are clicked (e.g. toggling several columns), as before */}
+                                        <Dropdown as={ButtonGroup} autoClose='outside' align='end'>
+                                            <Dropdown.Toggle variant='secondary'>View</Dropdown.Toggle>
+                                            <Dropdown.Menu>
+                                                <Submenu title='Columns'>
                                                     {columns.filter(column => {
                                                         return column.field != undefined
                                                         }).sort((a, b) => {
@@ -444,12 +453,9 @@ export default function Table(props) {
                                                                 onClick={() => toggleColumnVisibility(column)}
                                                             >{column.title}</Dropdown.Item>
                                                     )}
-                                                </Dropdown.Submenu>
-                                            </Dropdown.Item>
-                                            {props.groupByOptions.length > 0 &&
-                                                <Dropdown.Item>
-                                                    <h6><i className='fas fa-caret-left'></i> Group By</h6>
-                                                    <Dropdown.Submenu>
+                                                </Submenu>
+                                                {props.groupByOptions.length > 0 &&
+                                                    <Submenu title='Group By'>
                                                         {props.groupByOptions.map(option =>
                                                             <Dropdown.Item
                                                                 key={option.label}
@@ -460,55 +466,47 @@ export default function Table(props) {
                                                                 onClick={() => selectGroupBy(option)}
                                                             >{option.label}</Dropdown.Item>
                                                         )}
-                                                    </Dropdown.Submenu>
+                                                    </Submenu>
+                                                }
+                                                <Dropdown.Item onClick={resetView}>
+                                                    <h6><i className='fas fa-undo' style={{paddingRight: '5px'}}></i>Reset View</h6>
                                                 </Dropdown.Item>
-                                            }
-                                            <Dropdown.Item onClick={resetView}>
-                                                <h6><i className='fas fa-undo' style={{paddingRight: '5px'}}></i>Reset View</h6>
-                                            </Dropdown.Item>
+                                            </Dropdown.Menu>
                                         </Dropdown>
-                                        <Dropdown
-                                            className='btn btn-secondary'
-                                            title={<div>Actions <i className='fas fa-caret-down' style={{paddingLeft: '5px'}} /></div>}
-                                        >
-                                            <Dropdown.Item
-                                                onClick={table?.print}
-                                            ><h6><i className='fas fa-print' style={{paddingRight: '5px'}}></i>Print Table</h6>
-                                            </Dropdown.Item>
-                                            {groupBy?.value &&
-                                                <Fragment>
-                                                    <Dropdown.Item onClick={() => setAllGroupsOpen(true)}>
-                                                        <h6><i className='fas fa-expand-alt' style={{paddingRight: '5px'}}></i>Expand All Groups</h6>
-                                                    </Dropdown.Item>
-                                                    <Dropdown.Item onClick={() => setAllGroupsOpen(false)}>
-                                                        <h6><i className='fas fa-compress-alt' style={{paddingRight: '5px'}}></i>Collapse All Groups</h6>
-                                                    </Dropdown.Item>
-                                                </Fragment>
-                                            }
-                                            {props.withSelected &&
-                                                <Dropdown.Item>
-                                                    <h6><i className='fas fa-caret-left'></i> With Selected</h6>
-                                                    <Dropdown.Submenu>
-                                                        {props.withSelected &&
-                                                            <ButtonGroup vertical style={{padding: 10, margin: 0}}>
-                                                                {props.withSelected.map(menuItem =>
-                                                                    <Button
-                                                                        key={menuItem.label}
-                                                                        onClick={() => menuItem.onClick(table?.getSelectedRows(), menuItem.options ?? null)}
-                                                                        disabled={!tableBuilt}
-                                                                        size='sm'
-                                                                    >
-                                                                        <h6>{menuItem.icon && <i className={menuItem.icon}></i>} {menuItem.label}</h6>
-                                                                    </Button>
-                                                                )}
-                                                            </ButtonGroup>
-                                                        }
-                                                    </Dropdown.Submenu>
+                                        <Dropdown as={ButtonGroup} autoClose='outside' align='end'>
+                                            <Dropdown.Toggle variant='secondary'>Actions</Dropdown.Toggle>
+                                            <Dropdown.Menu>
+                                                <Dropdown.Item
+                                                    onClick={table?.print}
+                                                ><h6><i className='fas fa-print' style={{paddingRight: '5px'}}></i>Print Table</h6>
                                                 </Dropdown.Item>
-                                            }
-                                            <Dropdown.Item>
-                                                <h6><i className='fas fa-caret-left'></i> Queries</h6>
-                                                <Dropdown.Submenu style={{width: '400px'}}>
+                                                {groupBy?.value &&
+                                                    <Fragment>
+                                                        <Dropdown.Item onClick={() => setAllGroupsOpen(true)}>
+                                                            <h6><i className='fas fa-expand-alt' style={{paddingRight: '5px'}}></i>Expand All Groups</h6>
+                                                        </Dropdown.Item>
+                                                        <Dropdown.Item onClick={() => setAllGroupsOpen(false)}>
+                                                            <h6><i className='fas fa-compress-alt' style={{paddingRight: '5px'}}></i>Collapse All Groups</h6>
+                                                        </Dropdown.Item>
+                                                    </Fragment>
+                                                }
+                                                {props.withSelected &&
+                                                    <Submenu title='With Selected'>
+                                                        <ButtonGroup vertical style={{padding: 10, margin: 0}}>
+                                                            {props.withSelected.map(menuItem =>
+                                                                <Button
+                                                                    key={menuItem.label}
+                                                                    onClick={() => menuItem.onClick(table?.getSelectedRows(), menuItem.options ?? null)}
+                                                                    disabled={!tableBuilt}
+                                                                    size='sm'
+                                                                >
+                                                                    <h6>{menuItem.icon && <i className={menuItem.icon}></i>} {menuItem.label}</h6>
+                                                                </Button>
+                                                            )}
+                                                        </ButtonGroup>
+                                                    </Submenu>
+                                                }
+                                                <Submenu title='Queries' style={{width: '400px'}}>
                                                     <InputGroup>
                                                         <InputGroup.Text>Name: </InputGroup.Text>
                                                         <FormControl
@@ -550,8 +548,8 @@ export default function Table(props) {
                                                             </ButtonGroup>
                                                         </Fragment>
                                                     }
-                                                </Dropdown.Submenu>
-                                            </Dropdown.Item>
+                                                </Submenu>
+                                            </Dropdown.Menu>
                                         </Dropdown>
                                     </ButtonGroup>
                                 </Col>
