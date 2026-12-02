@@ -231,10 +231,9 @@ class BillController extends Controller {
             'footer' => view('bills.bill_footer')
         ];
 
-        $fileName = 'bill_' . $bill->bill_id . '_' . preg_replace('/\s+|:/', '_', $bill->time_pickup_scheduled);
+        $fileName = 'bill_' . $bill->bill_id . '_' . preg_replace('/\s+|:/', '_', $bill->time_pickup_scheduled) . '.pdf';
 
-        return response($PDFService->create($fileName, $billHtml, ['landscape' => true, 'margins' => [8, 10, 20, 10]]))
-            ->header('Content-Type', 'application/pdf');
+        return $PDFService->inlineResponse($PDFService->create($billHtml, ['landscape' => true, 'margins' => [8, 10, 20, 10]]), $fileName);
     }
 
     public function store(Request $req) {

@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 
 use DB;
 use View;
-use ZipArchive;
 use App\Http\Collectors;
 use App\Http\Models;
 use App\Http\Requests;
@@ -18,10 +17,7 @@ use App\Models\Invoice;
 use App\Services\PDFService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
-use Spatie\LaravelPdf\Facades\Pdf;
-use Spatie\Browsershot\Browsershot;
 
-use Webklex\PDFMerger\Facades\PDFMergerFacade as PDFMerger;
 use App\Jobs\SendInvoiceFinalizedEmail;
 
 class InvoiceController extends Controller {
@@ -157,7 +153,7 @@ class InvoiceController extends Controller {
     }
 
     public function print(Request $req, $invoiceIds) {
-        // Integers only: preparePdfs keys by ID, and PDFService names its temp files after the keys
+        // Integers only: preparePdfs keys by ID
         $invoiceIds = array_values(array_filter(array_map('intval', explode(',', $invoiceIds))));
         if(count($invoiceIds) > 50)
             abort(413, 'Currently unable to package more than 50 invoices at a time. Please select 50 or fewer and try again. Apologies for any inconvenience');
@@ -167,8 +163,7 @@ class InvoiceController extends Controller {
 
         $fileName = count($files) > 1 ? 'Invoices.' . time() . '.pdf' : 'Invoice_' . $invoiceIds[0] . '.pdf';
 
-        return response($PDFService->create($fileName, $files))
-            ->header('Content-Type', 'application/pdf');
+        return $PDFService->inlineResponse($PDFService->create($files), $fileName);
     }
 
     public function printBills(Request $req, $invoiceId) {
@@ -190,12 +185,12 @@ class InvoiceController extends Controller {
 
         $fileName = 'invoice_' . $invoiceId . '_bills.pdf';
 
-        return response($PDFService->createAsUnifiedHtml($fileName, $billHtml, ['landscape' => true, 'margins' => [8, 10, 20, 10]]))
-            ->header('Content-Type', 'application/pdf');
+        return $PDFService->inlineResponse($PDFService->createAsUnifiedHtml($billHtml, ['landscape' => true, 'margins' => [8, 10, 20, 10]]), $fileName);
     }
 
     /**
-     * A zip with one PDF per invoice (Invoice_<id>.pdf), as manifests download. print() merges them into one PDF.
+     * Invoice_<id>.pdf for one invoice, or a zip of one PDF per invoice, as manifests download. print() merges them
+     * into one PDF instead.
      */
     public function download(Request $req, $invoiceIds) {
         $invoiceIds = array_values(array_filter(array_map('intval', explode(',', $invoiceIds))));
@@ -206,9 +201,7 @@ class InvoiceController extends Controller {
         foreach($this->preparePdfs($invoiceIds, $req) as $invoiceId => $view)
             $views['Invoice_' . $invoiceId] = $view;
 
-        $zipPath = (new PDFService())->createZip($views);
-
-        return response()->download($zipPath, 'invoices-' . time() . '.zip')->deleteFileAfterSend(true);
+        return (new PDFService())->downloadResponse($views, 'invoices-' . time() . '.zip');
     }
 
     public function printPreview(Request $req, $invoiceId) {

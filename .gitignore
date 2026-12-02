@@ -13,4 +13,5 @@ resources/assets/passwordSeed.txt
 /storage/bills
 /storage/invoices
 /storage/manifests
+/storage/temp
 .phpunit*

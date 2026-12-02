@@ -4,25 +4,19 @@ namespace App\Http\Controllers;
 
 use DB;
 use View;
-use ZipArchive;
 use Response;
 
 use App\Http\Repos;
 use App\Http\Models\Manifest;
+use App\Services\PDFService;
 use Illuminate\Http\Request;
-use Spatie\LaravelPdf\Facades\Pdf;
-use Spatie\Browsershot\Browsershot;
-
-use Webklex\PDFMerger\Facades\PDFMergerFacade as PDFMerger;
 
 
 class ManifestController extends Controller {
-    private $storagePath;
+    private const PDF_OPTIONS = ['margins' => [25, 10, 20, 10]];
 
     public function __construct() {
         $this->middleware('auth');
-
-        $this->storagePath = storage_path() . '/manifests/' . (new \DateTime())->format('Y_m_d_H-i-s/');
     }
 
     public function delete(Request $req, $manifestId) {
@@ -45,20 +39,7 @@ class ManifestController extends Controller {
         if(count($manifestIds) > 50)
             abort(413, 'Currently unable to package more than 50 manifests at a time. Please select 50 or fewer and try again. Aplogies for any inconvenience');
 
-        $files = $this->preparePdfs($req, $manifestIds);
-
-        $zipArchive = new ZipArchive();
-        $tempFile = tempnam(sys_get_temp_dir(), 'zip');
-        $zipArchive->open($tempFile, ZipArchive::CREATE);
-
-        foreach($files as $name => $file)
-            $zipArchive->addFile($file, $name);
-
-        $zipArchive->close();
-
-        $this->cleanPdfs($files);
-
-        return response()->download($tempFile, 'manifests-' . time() . '.zip')->deleteFileAfterSend(true);
+        return (new PDFService())->downloadResponse($this->preparePdfs($req, $manifestIds), 'manifests-' . time() . '.zip', self::PDF_OPTIONS);
     }
 
     public function getDriversToManifest(Request $req) {
@@ -115,23 +96,12 @@ class ManifestController extends Controller {
         if(count($manifestIds) > 50)
             abort(413, 'Currently unable to package more than 50 manifests at a time. Please select 50 or fewer and try again. Apologies for any inconvenience');
 
-        $files = $this->preparePdfs($req, $manifestIds);
+        $views = $this->preparePdfs($req, $manifestIds);
+        $fileName = (count($views) > 1 ? 'Manifests.' . time() : array_key_first($views)) . '.pdf';
 
-        $pdfMerger = PDFMerger::init();
+        $PDFService = new PDFService();
 
-        foreach($files as $file)
-            $pdfMerger->addPDF($file);
-
-        $pdfMerger->merge();
-
-        $this->cleanPdfs($files);
-
-        $fileName = (count($files) > 1 ? 'Manifests.' . time() : array_key_first($files)) . '.pdf';
-        $fileName = str_replace('&', '', $fileName);
-
-        return response($pdfMerger->output())
-            ->header('Content-Type', 'application/pdf')
-            ->header('Content-Disposition', 'inline; filename=' . $fileName);
+        return $PDFService->inlineResponse($PDFService->create($views, self::PDF_OPTIONS), $fileName);
     }
 
     public function regather(Request $req, $manifestId) {
@@ -181,14 +151,6 @@ class ManifestController extends Controller {
      * Private functions
      */
 
-    private function cleanPdfs($files) {
-        foreach($files as $file)
-            unlink($file);
-        rmdir($this->storagePath);
-
-        return !is_dir($this->storagePath);
-    }
-
     /**
      * Turns the comma-separated id list from the URL into integers, rejecting anything else.
      * The routes already constrain the pattern; this keeps the controller safe on its own.
@@ -202,13 +164,15 @@ class ManifestController extends Controller {
         return array_values(array_map('intval', $ids));
     }
 
+    /**
+     * PDFService views for each manifest, keyed by file name (Driver_Name-<manifest id>).
+     */
     private function preparePdfs(Request $req, $manifestIds) {
         $manifestModelFactory = new Manifest\ManifestModelFactory();
 
         $withoutBills = isset($req->without_bills);
 
-        $files = array();
-        mkdir($this->storagePath, 0777, true);
+        $views = array();
 
         $manifestRepo = new Repos\ManifestRepo();
 
@@ -225,33 +189,15 @@ class ManifestController extends Controller {
             $fileName = $model->employee->contact->first_name . '_' . $model->employee->contact->last_name . '-' . $model->manifest->manifest_id;
             $fileName = preg_replace('/\s+/', '_', $fileName);
             $fileName = preg_replace('/[&.\/\\:*?"<>| ]/', '', $fileName);
-            $outputFile = $this->storagePath . $fileName . '.pdf';
 
-            $header = view('manifests.manifest_pdf_header', compact('model'))->render();
-            $footer = view('manifests.manifest_pdf_footer')->render();
-
-            Pdf::view('manifests.manifest_pdf', [
-                'model' => $model,
-                'withoutBills' => $withoutBills
-            ])->withBrowsershot(function(Browsershot $browsershot) use ($header, $footer) {
-                $browsershot->format('Letter')
-                    ->showBackground(true)
-                    ->margins(25, 10, 20, 10)
-                    ->showBrowserHeaderAndFooter()
-                    ->headerHtml($header)
-                    ->footerHtml($footer);
-
-                if(config('app.chrome_path') != null) {
-                    $browsershot->setChromePath(config('app.chrome_path'));
-                }
-
-                return $browsershot;
-            })->save($outputFile);
-
-            $files[$fileName] = $outputFile;
+            $views[$fileName] = [
+                'body' => view('manifests.manifest_pdf', ['model' => $model, 'withoutBills' => $withoutBills])->render(),
+                'header' => view('manifests.manifest_pdf_header', compact('model'))->render(),
+                'footer' => view('manifests.manifest_pdf_footer')->render(),
+            ];
         }
 
-        return $files;
+        return $views;
     }
 }
 
