@@ -6,6 +6,7 @@ import {useHistory} from 'react-router-dom'
 import {toast} from 'react-toastify'
 import {DateTime} from 'luxon'
 import {MaterialReactTable, useMaterialReactTable} from 'material-react-table'
+import {mrtSelectionCellProps} from '../../utils/selectionCells'
 
 import {useAPI} from '../../contexts/APIContext'
 import {useLists} from '../../contexts/ListsContext'
@@ -128,6 +129,7 @@ export default function GenerateInvoices(props) {
         enablePagination: false,
         onRowSelectionChange: setRowSelection,
         state: {rowSelection},
+        ...mrtSelectionCellProps,
     })
 
     useEffect(() => {

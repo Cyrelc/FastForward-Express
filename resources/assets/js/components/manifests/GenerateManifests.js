@@ -5,6 +5,7 @@ import {useHistory} from 'react-router-dom'
 import {toast} from 'react-toastify'
 import {DateTime} from 'luxon'
 import {MaterialReactTable, useMaterialReactTable} from 'material-react-table'
+import {mrtSelectionCellProps} from '../../utils/selectionCells'
 
 import {useAPI} from '../../contexts/APIContext'
 import {formatCalendarDate} from '../../utils/dates'
@@ -33,14 +34,15 @@ export default function GenerateManifests(props) {
         columns,
         data: employees,
         initialState: {
-            denisity: 'compact'
+            density: 'compact'
         },
         enableRowSelection: row => row.original.valid_bill_count > 0,
         enableStickyHeader: true,
         getRowId: row => row.employee_id,
         enablePagination: false,
         onRowSelectionChange: setRowSelection,
-        state: {rowSelection}
+        state: {rowSelection},
+        ...mrtSelectionCellProps,
     })
 
     useEffect(() => {

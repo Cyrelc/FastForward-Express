@@ -37,6 +37,11 @@
     // }
 }
 
+// Table.js lets a click anywhere in these cells toggle the row's checkbox
+.tabulator .selection-cell {
+    cursor: pointer;
+}
+
 .tabulator-cell.fakeLink {
     cursor:pointer;
     color:blue;

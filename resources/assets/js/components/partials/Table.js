@@ -12,6 +12,24 @@ import {getUserStorageItem, removeUserStorageItem, setUserStorageItem} from '../
 import TableFilters from './TableFilters'
 
 /**
+ * Lets a click anywhere in a selection column's cell toggle it, not only a click on the checkbox itself.
+ * Tabulator's rowSelection checkbox stops its own clicks from bubbling, so these handlers see only clicks beside it
+ * and nothing toggles twice. The header does what its checkbox does: deselect all if any are selected, else select all.
+ */
+const withClickableSelectionCells = columns => columns.map(column => column.formatter !== 'rowSelection' ? column : {
+    ...column,
+    cssClass: [column.cssClass, 'selection-cell'].filter(Boolean).join(' '),
+    cellClick: (event, cell) => cell.getRow().toggleSelect(),
+    headerClick: (event, column) => {
+        const table = column.getTable()
+        if(table.getSelectedRows().length)
+            table.deselectRow()
+        else
+            table.selectRow(column.getDefinition().formatterParams?.rowRange)
+    },
+})
+
+/**
  * Everything the table remembers is stored per logged in user (see utils/userStorage), under these keys.
  * sortedList is also read by the record pages (Bill, Invoice, ...) for their previous/next buttons.
  */
@@ -183,7 +201,7 @@ export default function Table(props) {
     useEffect(() => {
         if(tableRef.current && !table && !isLoading) {
             const newTabulator = new Tabulator(tableRef.current, {
-                columns: columns,
+                columns: withClickableSelectionCells(columns),
                 data: tableData,
                 groupBy: groupBy?.value ?? null,
                 groupHeader: groupBy?.groupHeader ?? null,
@@ -245,7 +263,7 @@ export default function Table(props) {
     // Handle column definition changes
     useEffect(() => {
         if(tableBuilt)
-            table.setColumns(columns)
+            table.setColumns(withClickableSelectionCells(columns))
     }, [columns])
 
     // Handle groupBy changes
