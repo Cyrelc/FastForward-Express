@@ -1,6 +1,5 @@
 import React, {useEffect, useMemo, useState} from 'react'
 import {Button, Card, FormControl, InputGroup} from 'react-bootstrap'
-import queryString from 'query-string'
 import {useHistory, useLocation} from 'react-router-dom'
 import {useAPI} from '../../contexts/APIContext'
 import {useUser} from '../../contexts/UserContext'
@@ -89,7 +88,7 @@ export default function Search(props) {
 
     useEffect(() => {
         if(searchTerm != location.search)
-            setSearchTerm(queryString.parse(location.search)['query'])
+            setSearchTerm(new URLSearchParams(location.search).get('query') ?? '')
         api.get(`/search${location.search}`).then(response => {
             if(response.length == 1)
                 history.push(response[0].link)
