@@ -1,6 +1,6 @@
 import React, {Fragment, useCallback, useEffect, useState} from 'react'
 import {Button, ButtonGroup, Col, ListGroup, Nav, Navbar, Tab, Tabs, Row} from 'react-bootstrap'
-import {debounce} from 'lodash'
+import debounce from 'lodash/debounce'
 import {DateTime} from 'luxon'
 import {toast} from 'react-toastify'
 import {useHistory, useLocation} from 'react-router-dom'

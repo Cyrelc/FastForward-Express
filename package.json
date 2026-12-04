@@ -22,6 +22,7 @@
         "alpinejs": "^3.0.6",
         "autoprefixer": "^10.4.7",
         "css-loader": "^5.2",
+        "esbuild": "^0.28.2",
         "js-yaml": "^3.14.1",
         "laravel-mix": "^6.0.19",
         "popper.js": "^1.16.1",
