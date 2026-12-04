@@ -129,3 +129,25 @@
 .table-submenu:focus-within > .table-submenu-menu {
     display: block;
 }
+
+// The chosen entries in the Columns and Group By submenus. The inset outline keeps neighbouring chosen columns
+// apart as separate rectangles instead of one solid block
+.dropdown-item.table-menu-selected,
+.dropdown-item.table-menu-selected:hover,
+.dropdown-item.table-menu-selected:focus {
+    background-color: green;
+    color: white;
+    box-shadow: inset 0 0 0 1px var(--bs-dropdown-bg);
+}
+
+// A saved query in the Queries submenu: the name loads it, small icon buttons copy or delete it
+.table-query-row {
+    display: flex;
+    align-items: center;
+
+    > .dropdown-item {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}

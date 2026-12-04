@@ -467,7 +467,7 @@ export default function Table(props) {
                                                         }).map(column =>
                                                             <Dropdown.Item
                                                                 key={`${column.field}.${column.title}`}
-                                                                style={{color: column.visible === false  ? 'red' : 'black'}}
+                                                                className={column.visible === false ? '' : 'table-menu-selected'}
                                                                 onClick={() => toggleColumnVisibility(column)}
                                                             >{column.title}</Dropdown.Item>
                                                     )}
@@ -477,10 +477,7 @@ export default function Table(props) {
                                                         {props.groupByOptions.map(option =>
                                                             <Dropdown.Item
                                                                 key={option.label}
-                                                                style={{
-                                                                    background: option.value == groupBy?.value ? 'green' : 'none',
-                                                                    color: option.value == groupBy?.value ? 'white' : 'black'
-                                                                }}
+                                                                className={option.value == groupBy?.value ? 'table-menu-selected' : ''}
                                                                 onClick={() => selectGroupBy(option)}
                                                             >{option.label}</Dropdown.Item>
                                                         )}
@@ -510,18 +507,15 @@ export default function Table(props) {
                                                 }
                                                 {props.withSelected &&
                                                     <Submenu title='With Selected'>
-                                                        <ButtonGroup vertical style={{padding: 10, margin: 0}}>
-                                                            {props.withSelected.map(menuItem =>
-                                                                <Button
-                                                                    key={menuItem.label}
-                                                                    onClick={() => menuItem.onClick(table?.getSelectedRows(), menuItem.options ?? null)}
-                                                                    disabled={!tableBuilt}
-                                                                    size='sm'
-                                                                >
-                                                                    <h6>{menuItem.icon && <i className={menuItem.icon}></i>} {menuItem.label}</h6>
-                                                                </Button>
-                                                            )}
-                                                        </ButtonGroup>
+                                                        {props.withSelected.map(menuItem =>
+                                                            <Dropdown.Item
+                                                                key={menuItem.label}
+                                                                onClick={() => menuItem.onClick(table?.getSelectedRows(), menuItem.options ?? null)}
+                                                                disabled={!tableBuilt}
+                                                            >
+                                                                <i className={`${menuItem.icon ?? ''} fa-fw me-2`}></i>{menuItem.label}
+                                                            </Dropdown.Item>
+                                                        )}
                                                     </Submenu>
                                                 }
                                                 <Submenu title='Queries' style={{width: '400px'}}>
@@ -537,33 +531,28 @@ export default function Table(props) {
                                                     </InputGroup>
                                                     {queries &&
                                                         <Fragment>
-                                                            <hr />
-                                                            <ButtonGroup vertical style={{width: '100%'}}>
-                                                                {queries.map(query =>
-                                                                    <ButtonGroup key={query.id + '.buttonGroup'}>
-                                                                        <Button
-                                                                            key={query.id + '.delete'}
-                                                                            onClick={() => deleteQuery(query)}
-                                                                            size='sm'
-                                                                            variant='danger'
-                                                                            style={{flex: 0}}
-                                                                        ><i className='fas fa-trash'></i></Button>
-                                                                        <Button
-                                                                            key={query.id + '.load'}
-                                                                            onClick={() => history.push({search: query.query_string, state: tableNavigationState})}
-                                                                            size='sm'
-                                                                            style={{flex: 1}}
-                                                                        >{query.name}</Button>
-                                                                        <Button
-                                                                            key={query.id + '.share'}
-                                                                            onClick={() => writeQueryToClipboard(query.query_string)}
-                                                                            size='sm'
-                                                                            style={{flex: 0}}
-                                                                            variant='success'
-                                                                        ><i className='fas fa-clipboard'></i></Button>
-                                                                    </ButtonGroup>
-                                                                )}
-                                                            </ButtonGroup>
+                                                            <Dropdown.Divider />
+                                                            {queries.map(query =>
+                                                                <div key={query.id} className='table-query-row'>
+                                                                    <Dropdown.Item
+                                                                        onClick={() => history.push({search: query.query_string, state: tableNavigationState})}
+                                                                    >{query.name}</Dropdown.Item>
+                                                                    <Button
+                                                                        variant='link'
+                                                                        size='sm'
+                                                                        className='text-secondary'
+                                                                        title='Copy link to clipboard'
+                                                                        onClick={() => writeQueryToClipboard(query.query_string)}
+                                                                    ><i className='fas fa-clipboard'></i></Button>
+                                                                    <Button
+                                                                        variant='link'
+                                                                        size='sm'
+                                                                        className='text-danger'
+                                                                        title='Delete query'
+                                                                        onClick={() => deleteQuery(query)}
+                                                                    ><i className='fas fa-trash'></i></Button>
+                                                                </div>
+                                                            )}
                                                         </Fragment>
                                                     }
                                                 </Submenu>
