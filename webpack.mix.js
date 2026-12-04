@@ -30,6 +30,21 @@ mix.styles([
    'resources/assets/sass/public/app2.css',
 ], 'public/css/public.css');
 
+// Persist webpack's module cache to node_modules/.cache/webpack so repeat builds skip unchanged work.
+// Changing this file invalidates it; if a build ever looks stale, delete that folder.
+mix.webpackConfig(webpack => ({
+   plugins: [
+      // moment (pulled in by @react-awesome-query-builder) bundles ~240 KB of locales; we only use English, which is built in
+      new webpack.IgnorePlugin({resourceRegExp: /^\.\/locale$/, contextRegExp: /moment$/}),
+   ],
+   cache: {
+      type: 'filesystem',
+      buildDependencies: {
+         config: [__filename],
+      },
+   },
+}))
+
 if(mix.inProduction()) {
    mix.version();
    mix.webpackConfig({
@@ -37,15 +52,19 @@ if(mix.inProduction()) {
          // mix.version() only covers entry files, so lazy-loaded chunks need their own content hash
          chunkFilename: 'compiled_js/[name].[contenthash].js'
       },
-      optimization: {
-         minimize: true,
-         minimizer: [new TerserPlugin({
-            terserOptions: {
-               compress: {
-                  drop_console: true,
-               }
-            }
-         })]
-      }
+   })
+   // Replace (not merge) Mix's minimizer list: webpackConfig() concatenates arrays, which would keep Mix's own
+   // Terser pass alongside ours and minify the bundle twice.
+   // esbuild is far faster than Terser on our single ~5 MB bundle; same plugin, different minifier.
+   mix.override(config => {
+      config.optimization.minimize = true
+      config.optimization.minimizer = [new TerserPlugin({
+         minify: TerserPlugin.esbuildMinify,
+         terserOptions: {
+            target: 'es2019',
+            drop: ['console'],
+            legalComments: 'none',
+         }
+      })]
    })
 }

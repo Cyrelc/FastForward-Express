@@ -2,7 +2,7 @@ import React, {useCallback, useEffect, useReducer, useRef, useState} from 'react
 import {Badge, Button, ButtonGroup, Col, Dropdown, FormCheck, Modal, Navbar, NavDropdown, OverlayTrigger, ProgressBar, Row, Tab, Tabs, Tooltip} from 'react-bootstrap'
 import {useHistory, useLocation} from 'react-router-dom'
 import {LinkContainer} from 'react-router-bootstrap'
-import {debounce} from 'lodash'
+import debounce from 'lodash/debounce'
 import {toast} from 'react-toastify'
 
 import BillReducer, {initialState as initialBillState} from './reducers/billReducer'
