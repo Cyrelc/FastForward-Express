@@ -4,13 +4,14 @@ import Select from 'react-select'
 import DatePicker from 'react-datepicker'
 
 const getEmployeeEstimatedIncome = (charges, commission, employeeId) => {
-    if(!charges || !commission || !employeeId)
-        null
+    // Blank (as the input shows with no driver) when there is nothing to estimate from; a 0% commission is still a value
+    if(!charges || !employeeId || commission === '' || commission == null)
+        return ''
 
     const income = commission / 100 * charges.reduce((chargeTotal, charge) =>
         charge.charge_employee_id == employeeId ? chargeTotal :
             charge.lineItems.reduce((lineItemTotal, lineItem) =>
-                lineItemTotal + (parseFloat(lineItem.driver_amount) == NaN ? 0 : parseFloat(lineItem.driver_amount)), chargeTotal), 0)
+                lineItemTotal + (parseFloat(lineItem.driver_amount) || 0), chargeTotal), 0)
 
     const outgoing = charges.reduce((chargeTotal, charge) =>
         charge.charge_employee_id == employeeId ? chargeTotal + charge.price : chargeTotal

@@ -53,16 +53,9 @@ export default function BasicTab(props) {
 
     const {chargeAccount, chargeReferenceValue, chargeType, chargeTypes, isInvoiced} = props.chargeState
 
-    const totalWeight = packageArray.reduce((acc, parcel) => {
-        if(parcel.totalWeight && parcel.totalWeight != NaN)
-            return acc + parseFloat(parcel.totalWeight)
-        return acc
-    }, 0)
-    const totalCubedWeight = packageArray.reduce((acc, parcel) => {
-        if(parcel.cubedWeight && parcel.cubedWeight != NaN && parcel.cubedWeight != "")
-            return acc + parseFloat(parcel.cubedWeight)
-        return acc
-    }, 0)
+    // A blank or non-numeric weight counts as 0 rather than turning the whole total into NaN
+    const totalWeight = packageArray.reduce((acc, parcel) => acc + (parseFloat(parcel.totalWeight) || 0), 0)
+    const totalCubedWeight = packageArray.reduce((acc, parcel) => acc + (parseFloat(parcel.cubedWeight) || 0), 0)
 
     // The number of hours a full business day allows for a delivery. A delivery type is only truly
     // unavailable if it can't fit *any* business day - not merely today's remaining hours. A type
