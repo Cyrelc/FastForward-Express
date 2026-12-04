@@ -19,29 +19,29 @@ export const timeValueTypes = [
     {value: 'field', label: 'Field'}
 ]
 
-const buildZoneTimeSubfields = (deliveryTypes) => {
+// Labels carry the Pickup/Delivery prefix like every other address field: the pickup and delivery copies
+// otherwise both read "Zone Time > Time (Regular)", which is ambiguous in the field picker and in the
+// rule text saved to human_readable (label2 shows the leaf label alone).
+const buildZoneTimeSubfield = (prefix, deliveryTypes) => {
     const subfields = {}
     ;(deliveryTypes ?? []).forEach(type => {
         if(type?.value === undefined || type?.value === null)
             return
         subfields[`type_${type.value}`] = {
-            label: `Time (${type.label})`,
+            label: `${prefix} Zone Time (${type.label})`,
             type: 'number'
         }
     })
-    return subfields
+    return {
+        zone_time: {
+            type: '!struct',
+            label: `${prefix} Zone Time`,
+            subfields
+        }
+    }
 }
 
 export const buildTimingConditionalConfig = ({mapZones, deliveryTypes, extraZoneIds, zoneGroups, conditionals, timingConditionalId}) => {
-    // Timing adds its per-type zone-time map alongside the shared zone/address fields.
-    const zoneTimeSubfield = {
-        zone_time: {
-            type: '!struct',
-            label: 'Zone Time',
-            subfields: buildZoneTimeSubfields(deliveryTypes)
-        }
-    }
-
     return {
         ...MuiConfig,
         settings: {
@@ -90,12 +90,12 @@ export const buildTimingConditionalConfig = ({mapZones, deliveryTypes, extraZone
             pickup_address: {
                 type: '!struct',
                 label: 'Pickup Address',
-                subfields: buildAddressSubfields('Pickup', {mapZones, extraZoneIds, zoneGroups, extraSubfields: zoneTimeSubfield})
+                subfields: buildAddressSubfields('Pickup', {mapZones, extraZoneIds, zoneGroups, extraSubfields: buildZoneTimeSubfield('Pickup', deliveryTypes)})
             },
             delivery_address: {
                 type: '!struct',
                 label: 'Delivery Address',
-                subfields: buildAddressSubfields('Delivery', {mapZones, extraZoneIds, zoneGroups, extraSubfields: zoneTimeSubfield})
+                subfields: buildAddressSubfields('Delivery', {mapZones, extraZoneIds, zoneGroups, extraSubfields: buildZoneTimeSubfield('Delivery', deliveryTypes)})
             }
         })
     }
