@@ -1,7 +1,7 @@
 import React, {Fragment, useEffect, useRef, useState} from 'react'
 import {Menu, menuClasses, MenuItem, Sidebar, SubMenu} from 'react-pro-sidebar'
 import {AsyncTypeahead, Highlighter, Menu as AsyncMenu, MenuItem as AsyncMenuItem} from 'react-bootstrap-typeahead'
-import {Link, useHistory} from 'react-router-dom'
+import {Link, useNavigate} from 'react-router'
 import fullLogo from '/images/fast_forward_full_logo_transparent_cropped.png'
 import shortLogo from '/images/fast_forward_short_logo_transparent.png'
 
@@ -111,7 +111,7 @@ export default function NavBar(props) {
     const api = useAPI()
     const {authenticatedUser} = useUser()
     const {front_end_permissions: frontEndPermissions, is_impersonating, account_users, employee, contact} = authenticatedUser
-    const history = useHistory()
+    const navigate = useNavigate()
     const searchRef = useRef(null)
 
     const menuItemStyles = {
@@ -178,7 +178,7 @@ export default function NavBar(props) {
     const handleSearchSelect = selections => {
         if(selections.length) {
             searchRef.current?.clear()
-            history.push(selections[0].link)
+            navigate(selections[0].link)
         }
     }
 

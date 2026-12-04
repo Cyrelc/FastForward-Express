@@ -1,6 +1,6 @@
 import React from 'react'
 import Table from '../partials/Table'
-import {useHistory} from 'react-router-dom'
+import {useNavigate} from 'react-router'
 
 import {useAPI} from '../../contexts/APIContext'
 import {useLists} from '../../contexts/ListsContext'
@@ -20,15 +20,15 @@ const initialSort = [{column: 'account_id', dir: 'asc'}]
 
 export default function Accounts(props) {
     const api = useAPI()
-    const history = useHistory()
+    const navigate = useNavigate()
     const lists = useLists()
     const {frontEndPermissions} = useUser()
 
     const basicColumns = [
-        {title: 'Account ID', field: 'account_id', ...configureFakeLink('/accounts/', history.push), sorter: 'number', width: '120'},
+        {title: 'Account ID', field: 'account_id', ...configureFakeLink('/accounts/', navigate), sorter: 'number', width: '120'},
         {title: 'Account Number', field: 'account_number', width: '150'},
-        {title: 'Parent Account', field: 'parent_name', ...configureFakeLink('/accounts/', history.push, null, 'parent_id')},
-        {title: 'Account Name', field: 'name', ...configureFakeLink('/accounts/', history.push, null, 'account_id')},
+        {title: 'Parent Account', field: 'parent_name', ...configureFakeLink('/accounts/', navigate, null, 'parent_id')},
+        {title: 'Account Name', field: 'name', ...configureFakeLink('/accounts/', navigate, null, 'account_id')},
         {title: 'Start Date', field: 'start_date', visible: false},
         {title: 'Invoice Interval', field: 'invoice_interval', visible: false},
         {title: 'Ratesheet', field: 'ratesheet_name', formatter: (cell, row) => {

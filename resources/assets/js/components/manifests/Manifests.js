@@ -1,5 +1,5 @@
 import React from 'react'
-import {useHistory} from 'react-router-dom'
+import {useNavigate} from 'react-router'
 import {toast} from 'react-toastify'
 
 import {useAPI} from '../../contexts/APIContext'
@@ -58,7 +58,7 @@ const withSelected = [
 ]
 
 export default function Manifests(props) {
-    const history = useHistory()
+    const navigate = useNavigate()
     const {frontEndPermissions} = useUser()
 
     const api = useAPI()
@@ -74,8 +74,8 @@ export default function Manifests(props) {
             print: false
         },
         {formatter: 'rowSelection', titleFormatter: 'rowSelection', hozAlign: 'center', headerHozAlign: 'center', headerSort: false, print: false, width: 50},
-        {title: 'Manifest ID', field: 'manifest_id', ...configureFakeLink('/manifests/', history.push), sorter: 'number'},
-        {title: 'Employee', field: 'employee_id', ...configureFakeLink('/employees/', history.push, 'employee_name')},
+        {title: 'Manifest ID', field: 'manifest_id', ...configureFakeLink('/manifests/', navigate), sorter: 'number'},
+        {title: 'Employee', field: 'employee_id', ...configureFakeLink('/employees/', navigate, 'employee_name')},
         {title: 'Date Run', field: 'date_run', visible: false},
         {title: 'Bill Start Date', field: 'start_date'},
         {title: 'Bill End Date', field: 'end_date'},

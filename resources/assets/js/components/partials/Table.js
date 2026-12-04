@@ -1,7 +1,7 @@
 import React, {Fragment, useEffect, useRef, useState} from 'react'
 import {Alert, Button, ButtonGroup, Card, Col, Container, Dropdown, FormControl, InputGroup, Row, Modal} from 'react-bootstrap'
 import Select from 'react-select'
-import {useHistory, useLocation} from 'react-router-dom'
+import {useNavigate, useLocation} from 'react-router'
 import {TabulatorFull as Tabulator} from 'tabulator-tables'
 import {toast} from 'react-toastify'
 
@@ -106,7 +106,7 @@ const defaultFilterValue = filter => {
 
 export default function Table(props) {
     const api = useAPI()
-    const history = useHistory()
+    const navigate = useNavigate()
     const location = useLocation()
     const tableRef = useRef(null)
     const {authenticatedUser} = useUser()
@@ -160,7 +160,7 @@ export default function Table(props) {
         if(!location.search && !location.state?.fromTableFilters) {
             const restoredQuery = getUserStorageItem(userId, keys.queryString) ?? props.defaultFilterQuery ?? ''
             if(normalizeFilterQuery(restoredQuery)) {
-                history.replace({search: restoredQuery, state: tableNavigationState})
+                navigate({search: restoredQuery}, {replace: true, state: tableNavigationState})
                 return
             }
         }
@@ -303,7 +303,7 @@ export default function Table(props) {
     const hasUnappliedChanges = getQueryFromFilters() !== appliedQuery
 
     const applyFilters = () => {
-        history.push({search: getQueryFromFilters(), state: tableNavigationState})
+        navigate({search: getQueryFromFilters()}, {state: tableNavigationState})
     }
 
     // Back to the page's default filters (computed fresh, so date-relative defaults roll forward), not to no filters at all
@@ -311,7 +311,7 @@ export default function Table(props) {
     const isDefaultApplied = appliedQuery === defaultQuery && !hasUnappliedChanges
 
     const resetFilters = () => {
-        history.push({search: defaultQuery, state: tableNavigationState})
+        navigate({search: defaultQuery}, {state: tableNavigationState})
     }
 
     const selectGroupBy = option => {
@@ -540,7 +540,7 @@ export default function Table(props) {
                                                             {queries.map(query =>
                                                                 <div key={query.id} className='table-query-row'>
                                                                     <Dropdown.Item
-                                                                        onClick={() => history.push({search: query.query_string, state: tableNavigationState})}
+                                                                        onClick={() => navigate({search: query.query_string}, {state: tableNavigationState})}
                                                                     >{query.name}</Dropdown.Item>
                                                                     <Button
                                                                         variant='link'

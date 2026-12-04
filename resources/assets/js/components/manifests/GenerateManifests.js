@@ -1,7 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react'
 import {Button, Card, Col, InputGroup, Row} from 'react-bootstrap'
 import DatePicker from 'react-datepicker'
-import {useHistory} from 'react-router-dom'
+import {useNavigate} from 'react-router'
 import {toast} from 'react-toastify'
 import {DateTime} from 'luxon'
 import {MaterialReactTable, useMaterialReactTable} from 'material-react-table'
@@ -28,7 +28,7 @@ export default function GenerateManifests(props) {
     const [rowSelection, setRowSelection] = useState({})
 
     const api = useAPI();
-    const history = useHistory()
+    const navigate = useNavigate()
 
     const table = useMaterialReactTable({
         columns,
@@ -93,7 +93,7 @@ export default function GenerateManifests(props) {
             .then(response => {
                 toast.success('Successfully generated manifests', {
                     position: 'top-center',
-                    onClose: () => history.push('/manifests'),
+                    onClose: () => navigate('/manifests'),
                 })
             }).catch(error => {
                 setIsLoading(false)

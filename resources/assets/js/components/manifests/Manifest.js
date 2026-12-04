@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react'
 import {Button, ButtonGroup, Col, Row, Table} from 'react-bootstrap'
-import { LinkContainer } from 'react-router-bootstrap'
+import LinkContainer from '../partials/LinkContainer'
+import {useParams} from 'react-router'
 import {useUser} from '../../contexts/UserContext'
 import {getUserStorageItem} from '../../utils/userStorage'
 
@@ -15,7 +16,7 @@ export default function Manifest(props) {
     const [isLoading, setIsLoading] = useState(true)
 
     const api = useAPI()
-    const {manifestId} = props.match.params
+    const {manifestId} = useParams()
     const {bills, chargebacks, manifest, overview, employee} = data
     const {contact, warnings} = data?.employee || {}
     const {authenticatedUser, frontEndPermissions} = useUser()

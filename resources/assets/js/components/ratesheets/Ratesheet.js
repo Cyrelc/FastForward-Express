@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react'
 import {Button, Col, Modal, ProgressBar, Row, Tabs, Tab} from 'react-bootstrap'
-import {Prompt} from 'react-router-dom'
+import {useBlocker, useParams} from 'react-router'
 import {toast} from 'react-toastify'
 import BasicRatesTab from './BasicRatesTab'
 import DocumentationTab from './DocumentationTab'
@@ -28,9 +28,30 @@ export default function Ratesheet(props) {
     const ratesheetState = useRatesheet()
 
     const [key, setKey] = useState('basic')
+    const params = useParams()
+
+    /*
+     * Navigating away inside the app does not fire beforeunload, so leaving the ratesheet
+     * with unsaved zones would silently bin them.
+     *
+     * The tabs navigate by assigning window.location.hash, which the router also sees as a
+     * location change - so only a real change of page is blocked, or every tab switch would
+     * nag about unsaved work.
+     */
+    const blocker = useBlocker(({currentLocation, nextLocation}) =>
+        mapState.hasUnsavedChanges && currentLocation.pathname !== nextLocation.pathname
+    )
 
     useEffect(() => {
-        const {match: {params}} = props
+        if(blocker.state !== 'blocked')
+            return
+        if(window.confirm('This ratesheet has unsaved map changes. Leave anyway and lose them?'))
+            blocker.proceed()
+        else
+            blocker.reset()
+    }, [blocker.state])
+
+    useEffect(() => {
         document.title = params.ratesheetId ? `Edit Ratesheet - ${params.ratesheetId}` : 'Create Ratesheet'
         if(window.location.hash)
             setKey(window.location.hash.substr(1))
@@ -61,7 +82,6 @@ export default function Ratesheet(props) {
 
     useEffect(() => {
         if(mapState.map) {
-            const {match: {params}} = props
             api.get(params.ratesheetId ? `/ratesheets/${params.ratesheetId}` : '/ratesheets/create')
                 .then(async(response) => {
                     ratesheetState.setDeliveryTypes(response.deliveryTypes)
@@ -233,21 +253,6 @@ export default function Ratesheet(props) {
 
     return (
         <Row className='justify-content-md-center'>
-            {/*
-              * Navigating away inside the app does not fire beforeunload, so leaving the ratesheet
-              * with unsaved zones would silently bin them.
-              *
-              * The tabs navigate by assigning window.location.hash, which the router also sees as a
-              * location change - so only a real change of page is blocked, or every tab switch would
-              * nag about unsaved work.
-              */}
-            <Prompt
-                when={mapState.hasUnsavedChanges}
-                message={location => location.pathname === props.location.pathname
-                    ? true
-                    : 'This ratesheet has unsaved map changes. Leave anyway and lose them?'
-                }
-            />
             <Modal show={mapState.drawingMap < 100}>
                 <h4>Drawing map, please wait... <i className='fas fa-spinner fa-spin'></i></h4>
                 <ProgressBar now={mapState.drawingMap} />

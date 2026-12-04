@@ -16,8 +16,8 @@ const displayErrorMessages = props => {
 }
 
 export default class ApiService {
-    constructor(history) {
-        this.history = history
+    constructor(navigate) {
+        this.navigate = navigate
     }
 
     async delete(endpoint, data = null) {
@@ -108,7 +108,7 @@ export default class ApiService {
 
             switch(response.status) {
                 case 404:
-                    history.push('/error404')
+                    this.navigate('/error404')
                     break
                 case 403:
                     responseText = JSON.parse(response.responseText)

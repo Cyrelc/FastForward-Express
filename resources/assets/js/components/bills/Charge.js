@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react'
 import {Button, ButtonGroup, Card, Col, Dropdown, FormControl, InputGroup, Row} from 'react-bootstrap'
-import {useHistory} from 'react-router-dom'
+import {useNavigate} from 'react-router'
 import {TabulatorFull as Tabulator} from 'tabulator-tables'
 import {toast} from 'react-toastify'
 
@@ -109,7 +109,7 @@ export default function Charge(props) {
     const tableRef = useRef(null)
     const tabulatorRef = useRef(null)
     const tableReadyRef = useRef(false)
-    const history = useHistory()
+    const navigate = useNavigate()
 
     const {
         charge,
@@ -362,7 +362,7 @@ export default function Charge(props) {
         const value = cell.getValue()
         if(!value)
             return
-        history.push(`/${path}/${value}`)
+        navigate(`/${path}/${value}`)
     }
 
     function removeLink(cell, type) {

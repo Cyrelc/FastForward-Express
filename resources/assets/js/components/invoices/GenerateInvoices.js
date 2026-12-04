@@ -2,7 +2,7 @@ import React, {useEffect, useMemo, useState} from 'react'
 import {Button, Card, Col, InputGroup, Row} from 'react-bootstrap'
 import Select from 'react-select'
 import DatePicker from 'react-datepicker'
-import {useHistory} from 'react-router-dom'
+import {useNavigate} from 'react-router'
 import {toast} from 'react-toastify'
 import {DateTime} from 'luxon'
 import {MaterialReactTable, useMaterialReactTable} from 'material-react-table'
@@ -49,7 +49,7 @@ export default function GenerateInvoices(props) {
 
     const api = useAPI()
     const lists = useLists()
-    const history = useHistory()
+    const navigate = useNavigate()
 
     useEffect(() => {
         document.title = 'Generate Invoices - Fast Forward Express'
@@ -195,7 +195,7 @@ export default function GenerateInvoices(props) {
             toast.success('Successfully generated invoices', 'Success', {
                 'progressBar' : true,
                 'showDuration': 500,
-                'onHidden': history.push('/invoices'),
+                'onHidden': navigate('/invoices'),
                 'positionClass': 'toast-top-center'
             })
         })

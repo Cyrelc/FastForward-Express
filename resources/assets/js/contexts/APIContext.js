@@ -1,12 +1,12 @@
 import React, { createContext, useContext } from 'react'
 import APIService from '../services/APIService'
-import {useHistory} from 'react-router-dom'
+import {useNavigate} from 'react-router'
 
 const APIContext = createContext()
 
 export const APIProvider = ({children}) => {
-    const history = useHistory()
-    const apiService = new APIService(history);
+    const navigate = useNavigate()
+    const apiService = new APIService(navigate)
 
     return (
         <APIContext.Provider value={apiService}>

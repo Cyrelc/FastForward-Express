@@ -1,6 +1,6 @@
 import React from 'react'
 import {Button, Card, Table} from 'react-bootstrap'
-import { LinkContainer } from 'react-router-bootstrap'
+import LinkContainer from '../partials/LinkContainer'
 
 export default function RatesheetsTab(props) {
     return (
