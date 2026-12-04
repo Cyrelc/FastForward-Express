@@ -2,10 +2,12 @@
 header {
     position: fixed;
     top: 4px;
-    left: 30px;
+    left: 0;
+    width: 100%;
 }
 header table {
     font-size: 10px;
+    width: 90%;
     margin: 0 auto;
     border-bottom: 1px solid black;
     margin-bottom: 0px;
