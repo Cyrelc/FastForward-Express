@@ -58,7 +58,7 @@ fi
 
 # Front-end build. Skipped when no asset files changed, which also keeps a deploy of PHP-only changes from serving
 # new PHP alongside old assets for the length of a build
-if changed_matches '^(resources/assets/|webpack\.mix\.js$|package(-lock)?\.json$)'; then
+if changed_matches '^(resources/assets/|vite\.config\.mjs$|package(-lock)?\.json$)'; then
     npm run prod
 else
     echo "No asset changes - skipping npm run prod"

@@ -2,8 +2,9 @@ import React, {Fragment, useEffect, useRef, useState} from 'react'
 import {Menu, menuClasses, MenuItem, Sidebar, SubMenu} from 'react-pro-sidebar'
 import {AsyncTypeahead, Highlighter, Menu as AsyncMenu, MenuItem as AsyncMenuItem} from 'react-bootstrap-typeahead'
 import {Link, useNavigate} from 'react-router'
-import fullLogo from '/images/fast_forward_full_logo_transparent_cropped.png'
-import shortLogo from '/images/fast_forward_short_logo_transparent.png'
+// Served by Laravel from public/images
+const fullLogo = '/images/fast_forward_full_logo_transparent_cropped.png'
+const shortLogo = '/images/fast_forward_short_logo_transparent.png'
 
 import {useAPI} from '../../contexts/APIContext'
 import {useUser} from '../../contexts/UserContext'

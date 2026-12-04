@@ -11,7 +11,7 @@
         <link href='https://use.fontawesome.com/releases/v5.15.4/css/all.css' rel='stylesheet' type='text/css' />
 
         <!-- Styles -->
-        <link href='{{mix("/css/app.css")}}' rel='stylesheet' />
+        @vite('resources/assets/sass/app.scss')
     </head>
 
     <body class='bg-light'>

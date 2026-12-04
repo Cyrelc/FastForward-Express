@@ -6,6 +6,7 @@ import {useAPI} from '../../contexts/APIContext'
 import {useLists} from '../../contexts/ListsContext'
 import {useUser} from '../../contexts/UserContext'
 import {formatInstant} from '../../utils/dates'
+import {escapeHtml, configureFakeLink} from '../../public/utils'
 
 const defaultFilterQuery = '?filter[active]=true'
 /**

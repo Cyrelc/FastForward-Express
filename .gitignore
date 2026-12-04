@@ -15,3 +15,5 @@ resources/assets/passwordSeed.txt
 /storage/manifests
 /storage/temp
 .phpunit*
+/public/build
+/public/hot

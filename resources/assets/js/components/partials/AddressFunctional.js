@@ -144,7 +144,7 @@ export default function Address(props) {
                 <Row className='justify-content-md-center'>
                     {(showAddressSearch && clearAutoComplete) &&
                         // <LoadScript
-                        //     googleMapsApiKey={process.env.MIX_APP_PLACES_API_KEY}
+                        //     googleMapsApiKey={import.meta.env.MIX_APP_PLACES_API_KEY}
                         //     libraries={['places', 'drawing', 'geometry']}
                         // >
                             <Col md={12} style={{display: type === 'Search' ? 'block' : 'none'}}>
@@ -229,7 +229,7 @@ export default function Address(props) {
                     <Col md={12}>
                         {/* Disabling until the entire react component can be switched to GoogleMapAPI library as this interferes */}
                         {/* <LoadScript
-                            googleMapsApiKey={process.env.MIX_APP_PLACES_API_KEY}
+                            googleMapsApiKey={import.meta.env.MIX_APP_PLACES_API_KEY}
                             libraries={['places', 'drawing', 'geometry']}
                         > */}
                             <GoogleMap

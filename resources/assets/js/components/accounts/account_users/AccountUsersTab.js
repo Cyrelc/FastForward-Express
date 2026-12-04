@@ -5,6 +5,7 @@ import ChangePasswordModal from '../../partials/ChangePasswordModal'
 import EditAccountUser from './EditAccountUser'
 import {useAPI} from '../../../contexts/APIContext'
 import {useUser} from '../../../contexts/UserContext'
+import {formatPhoneNumber} from '../../../public/utils'
 
 export default function AccountUsersTab(props) {
     const [accountUsers, setAccountUsers] = useState([])

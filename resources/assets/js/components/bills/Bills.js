@@ -7,6 +7,7 @@ import {useAPI} from '../../contexts/APIContext'
 import {useLists} from '../../contexts/ListsContext'
 import {useUser} from '../../contexts/UserContext'
 import {formatInstant, formatMonthKey, toMonthKey} from '../../utils/dates'
+import {escapeHtml, configureFakeLink} from '../../public/utils'
 
 const baseGroupByOptions = [
     {

@@ -6,7 +6,7 @@ import {toast} from 'react-toastify'
 
 import {useAPI} from '../../../contexts/APIContext'
 
-const stripePromise = loadStripe(process.env.MIX_STRIPE_KEY)
+const stripePromise = loadStripe(import.meta.env.MIX_STRIPE_KEY)
 
 const StripeForm = (props) => {
     const elements = useElements()

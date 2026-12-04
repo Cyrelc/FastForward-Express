@@ -5,6 +5,7 @@ import ChangePasswordModal from '../partials/ChangePasswordModal'
 import Table from '../partials/Table'
 import {useAPI} from '../../contexts/APIContext'
 import {useUser} from '../../contexts/UserContext'
+import {escapeHtml, configureFakeLink} from '../../public/utils'
 
 const defaultFilterQuery = '?filter[is_enabled]=true'
 

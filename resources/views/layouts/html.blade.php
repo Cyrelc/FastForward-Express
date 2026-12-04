@@ -46,7 +46,7 @@
         @endphp
         <script type='application/ld+json'>{!! json_encode($localBusiness, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
 
-        <script type='text/javascript' src='{{mix("/compiled_js/public.js")}}' defer></script>
+        @vite('resources/assets/js/public.js')
         <script type='text/javascript' src="https://maps.googleapis.com/maps/api/js?key={{config('services.google.places_api_key')}}&libraries=places,geometry" defer></script>
         <script type='text/javascript' src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
         <!-- Fonts -->
@@ -54,7 +54,7 @@
         <link href='https://fonts.googleapis.com/css?family=Lato:100,300,400,700' rel='stylesheet' type='text/css' />
 
         <!-- Styles -->
-        <link rel='stylesheet' type='text/css' href='{{mix("/css/public.css")}}' />
+        @vite('resources/assets/sass/public.css')
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
         <!-- Global site tag (gtag.js) - Google Analytics -->
         <script async src="https://www.googletagmanager.com/gtag/js?id=UA-211586883-1"></script>

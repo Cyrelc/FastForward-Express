@@ -133,7 +133,7 @@ Date.prototype.addDays = function(days) {
  * Tabulator inserts string returns from formatters / groupHeaders via innerHTML,
  * so any user-controlled value placed in one must go through this first.
  */
-function escapeHtml(value) {
+export function escapeHtml(value) {
     if(value === null || value === undefined)
         return ''
     return String(value)
@@ -144,7 +144,7 @@ function escapeHtml(value) {
         .replace(/'/g, '&#39;')
 }
 
-function configureFakeLink(url, redirectFunction, altDisplayField = null, altRedirectField = null) {
+export function configureFakeLink(url, redirectFunction, altDisplayField = null, altRedirectField = null) {
     return {
         cellClick: (e, cell) => {
             const redirectTo = altRedirectField ? cell.getRow().getData()[altRedirectField] : cell.getValue()
@@ -161,13 +161,14 @@ function configureFakeLink(url, redirectFunction, altDisplayField = null, altRed
     }
 }
 
+// Used by ratesheets/ImportFromRatesheetModal; app.js imports this file so it is installed before any page renders
 Array.prototype.sortBy = function(p) {
     return this.slice(0).sort(function(a,b) {
         return (a[p].localeCompare(b[p], undefined, {numeric: true, sensitivity: 'base'}))
     })
 }
 
-function formatPhoneNumber(phone) {
+export function formatPhoneNumber(phone) {
     let cleaned = ('' + phone).replace(/\D/g, '')
     let match = cleaned.match(/^(\d{3})(\d{3})(\d{4})$/)
     if (match) {

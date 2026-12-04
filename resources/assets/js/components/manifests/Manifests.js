@@ -8,6 +8,7 @@ import {useUser} from '../../contexts/UserContext'
 
 import Table from '../partials/Table'
 import {formatMonthKey, toMonthKey} from '../../utils/dates'
+import {escapeHtml, configureFakeLink} from '../../public/utils'
 
 function printManifests(selectedRows, options = null) {
     if(!selectedRows || selectedRows.length === 0) {
