@@ -93,7 +93,7 @@ export default function AccountsPayableReceivable(props) {
             balance_owing: `${sumBalanceOwing}`
         })
 
-        doc.autoTable({
+        autoTable(doc, {
             columns: tableColumns,
             body: tableRows,
             columnStyles: {
