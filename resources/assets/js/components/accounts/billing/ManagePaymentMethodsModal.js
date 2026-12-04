@@ -7,7 +7,7 @@ import {Button, Col, Dropdown, Modal, Row, Table} from 'react-bootstrap'
 import {useAPI} from '../../../contexts/APIContext'
 import {parseCalendarDate} from '../../../utils/dates'
 
-const stripePromise = loadStripe(process.env.MIX_STRIPE_KEY)
+const stripePromise = loadStripe(import.meta.env.MIX_STRIPE_KEY)
 
 export default function ManagePaymentMethodsModal(props) {
     const [clientSecret, setClientSecret] = useState(null)

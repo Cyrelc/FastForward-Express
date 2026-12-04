@@ -5,6 +5,7 @@ import Table from '../partials/Table'
 
 import {useAPI} from '../../contexts/APIContext'
 import {useLists} from '../../contexts/ListsContext'
+import {escapeHtml} from '../../public/utils'
 
 const groupBy = {
     label: 'Employee ID',

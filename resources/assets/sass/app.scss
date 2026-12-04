@@ -1,7 +1,12 @@
+// Our own styles. Sass emits the plain-CSS @imports below first, then this module's rules, so ffe.scss still
+// comes after (and overrides) every vendor stylesheet, as it did with @import
+@use './ffe';
+
+// Vendor stylesheets, all plain CSS. The query builder ships a prebuilt compact_styles.css next to its .scss;
+// using the CSS keeps Sass from compiling that library's own (deprecated) @imports
 @import '~bootstrap/dist/css/bootstrap.min.css';
 @import '~react-datepicker/dist/react-datepicker.css';
-@import '/node_modules/tabulator-tables/dist/css/tabulator.min.css';
-@import '~@react-awesome-query-builder/mui/css/compact_styles.scss';
-@import './ffe.scss';
+@import '~tabulator-tables/dist/css/tabulator.min.css';
 @import '~react-bootstrap-typeahead/css/Typeahead.css';
 @import '~react-toastify/dist/ReactToastify.min.css';
+@import '~@react-awesome-query-builder/mui/css/compact_styles.css';

@@ -1,0 +1,4 @@
+/* Public (guest) pages. Was mix.styles() concatenating these three files */
+@import 'bootstrap/dist/css/bootstrap.min.css';
+@import './public/login.css';
+@import './public/app2.css';

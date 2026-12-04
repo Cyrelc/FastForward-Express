@@ -9,6 +9,8 @@ import {ListsProvider} from './contexts/ListsContext'
 import {UserProvider} from './contexts/UserContext'
 
 import App from './components/partials/App'
+// Shared helpers; also installs Array.prototype.sortBy
+import './public/utils'
 /**
  * First we will load all of this project's JavaScript dependencies which
  * includes React and other helpers. It's a great starting point while

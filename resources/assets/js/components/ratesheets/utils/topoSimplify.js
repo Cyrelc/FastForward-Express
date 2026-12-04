@@ -1,6 +1,7 @@
 import {topology} from 'topojson-server'
 import {presimplify, simplify as topoSimplify} from 'topojson-simplify'
 import {feature as topoFeature} from 'topojson-client'
+import spatialIndex from './spatialIndex'
 
 // Convert mapZones (array of Zone instances) into a GeoJSON FeatureCollection
 function zonesToFeatureCollection(mapZones){
@@ -50,8 +51,7 @@ export function simplifyZones(mapZones, tolerance = 1e-6){
         try{
             zone.polygon.setPath(path)
             // update spatial index if present
-            try{ 
-                const spatialIndex = require('./spatialIndex').default
+            try{
                 spatialIndex.updateZone(zone)
             } catch(e){ /* ignore if not available */ }
         } catch(e){ console.error('Failed to set simplified path for zone', zone, e) }

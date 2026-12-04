@@ -6,6 +6,7 @@ import {toast} from 'react-toastify'
 
 import LinkLineItemModal from './modals/LinkLineItemModal'
 import {useAPI} from '../../contexts/APIContext'
+import {escapeHtml} from '../../public/utils'
 // import PriceAdjustModal from './modals/PriceAdjustModal'
 // import ReassignChargesModal from './ReassignChargesModal'
 
