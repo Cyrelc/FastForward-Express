@@ -1,51 +1,81 @@
 #!/bin/bash
+# Deploys the latest master on prod. Only reinstalls packages and rebuilds assets when the pulled commits touch them;
+# pass --full to run every step anyway (e.g. to retry after a failed build).
+#
+# Stops at the first failing command, so a failed install or build is never followed by restarts.
+set -euo pipefail
 
-#Function to request and validate admin password
-request_password() {
-    while true; do
-        echo "Please enter admin password for maintenance tasks:"
-        read -s admin_password
+cd "$(dirname "$0")"
 
-        # Check if the password is correct by running a harmless command
-        echo $admin_password | sudo -S true 2>/dev/null
-        if [ $? -eq 0 ]; then
-            break
-        else
-            echo "Incorrect password, please try again."
-        fi
-    done
+full=false
+if [[ "${1:-}" == "--full" ]]; then
+    full=true
+fi
+
+# Ask for the admin password once, up front; sudo remembers it for the restarts at the end
+sudo -v
+
+# A local edit to a tracked file would make the pull stop part-way (or need a merge), so refuse to start.
+# Untracked files are left alone: they don't block a fast-forward unless the pull adds a file of the same name, and git
+# refuses on its own in that case.
+if ! git diff --quiet || ! git diff --cached --quiet; then
+    echo "Tracked files have local changes on this server. Commit them upstream or restore them, then re-run:"
+    git status --short --untracked-files=no
+    exit 1
+fi
+
+old_head=$(git rev-parse HEAD)
+git pull --ff-only origin master
+new_head=$(git rev-parse HEAD)
+
+if [[ "$old_head" == "$new_head" ]] && ! $full; then
+    echo "Already up to date with origin/master - nothing to deploy. Use --full to run every step anyway."
+    exit 0
+fi
+
+changed=$(git diff --name-only "$old_head" "$new_head")
+echo "Deploying $(git rev-parse --short "$old_head")..$(git rev-parse --short "$new_head"):"
+git log --oneline "$old_head..$new_head"
+
+changed_matches() {
+    $full || grep -qE "$1" <<<"$changed"
 }
 
-#Request and validate password
-request_password
+# PHP dependencies, exactly as locked (update would re-resolve versions on the server)
+if changed_matches '^composer\.(json|lock)$'; then
+    composer install --no-dev --optimize-autoloader
+else
+    echo "composer.lock unchanged - skipping composer install"
+fi
 
-# Pull the latest changes from the master branch
-git pull origin master
+# Node dependencies, exactly as locked. npm ci deletes node_modules first, so leftovers from a half-finished install
+# (the ENOTEMPTY failure) can't break it, and unlike npm install it never rewrites package-lock.json
+if changed_matches '^package(-lock)?\.json$' || [[ ! -d node_modules ]]; then
+    npm ci
+else
+    echo "package-lock.json unchanged - skipping npm ci"
+fi
 
-# Install PHP dependencies exactly as locked in composer.lock (update would re-resolve versions on the server)
-composer install --no-dev --optimize-autoloader
+# Front-end build. Skipped when no asset files changed, which also keeps a deploy of PHP-only changes from serving
+# new PHP alongside old assets for the length of a build
+if changed_matches '^(resources/assets/|webpack\.mix\.js$|package(-lock)?\.json$)'; then
+    npm run prod
+else
+    echo "No asset changes - skipping npm run prod"
+fi
 
-# Install/update Node.js dependencies
-npm install
-
-# Clear Laravel caches
-# php artisan cache:clear
-php artisan route:clear
+# Laravel caches. Config is cleared rather than cached: app code still calls env() directly (Discord webhook, feedback
+# mail address, ...), which returns null once config is cached. composer install's "artisan optimize" caches it, so
+# this clear also undoes that. The application cache (cache:clear) is deliberately left alone.
 php artisan config:clear
-php artisan view:clear
+php artisan route:cache
+php artisan view:cache
+php artisan event:cache
 
-# Restart Laravel queue workers
+# Queue workers pick up the new code once their current job finishes
 php artisan queue:restart
 
-# Supervisor tasks reset with admin privileges
-# echo $admin_password | sudo -S supervisorctl reread
-# echo $admin_password | sudo -S supervisorctl update
-# echo $admin_password | sudo -S supervisorctl restart all
+# Restart Apache so mod_php drops any opcache'd code and re-reads config
+sudo service apache2 restart
 
-# Restart apache service to grab new config settings
-echo $admin_password | sudo -S service apache2 restart
-
-# Build assets for production
-npm run prod
-
-echo "Update process complete."
+echo "Update complete: now at $(git log --oneline -1)"

@@ -5,6 +5,13 @@ use App\Http\Repos;
 use Illuminate\Support\Facades\Auth;
 
 use App\Models\Account;
+use App\Models\AccountUser;
+use App\Models\Bill;
+use App\Models\Chargeback;
+use App\Models\Employee;
+use App\Models\Invoice;
+use App\Models\Manifest;
+use App\Models\Payment;
 use App\Models\User;
 
 class PermissionModelFactory {
