@@ -1,7 +1,7 @@
 import React, {Fragment, useCallback, useEffect, useState} from 'react'
 import {Badge, Button, ButtonGroup, Col, Container, Nav, Navbar, Row, Tab, Tabs} from 'react-bootstrap'
-import {LinkContainer} from 'react-router-bootstrap'
-import {useHistory, useLocation, useParams} from 'react-router-dom'
+import LinkContainer from '../partials/LinkContainer'
+import {useNavigate, useLocation, useParams} from 'react-router'
 import {toast} from 'react-toastify'
 
 import AccountUsersTab from './account_users/AccountUsersTab'
@@ -60,8 +60,9 @@ export default function Account(props) {
     const api = useAPI()
     const billingAddress = useAddress()
     const shippingAddress = useAddress()
-    const {accountId: paramAccountId} = useParams()
-    const history = useHistory()
+    const params = useParams()
+    const {accountId: paramAccountId} = params
+    const navigate = useNavigate()
     const location = useLocation()
     const {authenticatedUser} = useUser()
 
@@ -78,7 +79,6 @@ export default function Account(props) {
     }, [location.hash])
 
     const configureAccount = () => {
-        const {match: {params}} = props
         var fetchUrl = `/accounts/getModel`
 
         if(params.accountId) {
@@ -226,7 +226,7 @@ export default function Account(props) {
             toast.success(`Account ${response.account_id} successfully ${accountId  ? 'updated' : 'created'}`, {
                 onClose: () => {
                     if(!accountId)
-                        history.push(`/accounts/${response.account_id}`)
+                        navigate(`/accounts/${response.account_id}`)
                 }
             })
         })
@@ -287,10 +287,10 @@ export default function Account(props) {
                                     </Badge>
                                 }
                                 {permissions.viewBills &&
-                                    <Nav.Link onClick={() => history.push(`/bills?filter[charge_account_id]=${accountId}`)} variant='secondary' >Bills</Nav.Link>
+                                    <Nav.Link onClick={() => navigate(`/bills?filter[charge_account_id]=${accountId}`)} variant='secondary' >Bills</Nav.Link>
                                 }
                                 {permissions.viewInvoices &&
-                                    <Nav.Link onClick={() => history.push(`/invoices?filter[account_id]=${accountId}`)} variant='secondary' >Invoices</Nav.Link>
+                                    <Nav.Link onClick={() => navigate(`/invoices?filter[account_id]=${accountId}`)} variant='secondary' >Invoices</Nav.Link>
                                 }
                             </Nav>
                         }
@@ -384,7 +384,7 @@ export default function Account(props) {
                     {accountId &&
                         <Tab eventKey='users' title={<h4>Users</h4>}>
                             <AccountUsersTab
-                                accountId={props.match.params.accountId}
+                                accountId={params.accountId}
                                 authenticatedUserContact={authenticatedUser.contact}
                                 canBeParent={canBeParent}
 
@@ -401,7 +401,7 @@ export default function Account(props) {
                         <Tab eventKey='billing' title={<h4>Billing</h4>}>
                             <BillingTab
                                 accountBalance={accountBalance}
-                                accountId={props.match.params.accountId}
+                                accountId={params.accountId}
 
                                 setAccountBalance={setAccountBalance}
                                 setBalanceOwing={setBalanceOwing}

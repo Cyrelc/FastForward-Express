@@ -1,7 +1,7 @@
 import React, {useEffect, useMemo, useState} from 'react'
 import {Card, Col, Row} from 'react-bootstrap'
 import {DateTime} from 'luxon'
-import {LinkContainer} from 'react-router-bootstrap'
+import LinkContainer from '../partials/LinkContainer'
 import {MaterialReactTable, useMaterialReactTable} from 'material-react-table'
 import {ResponsiveCalendar} from '@nivo/calendar'
 import {ResponsiveLine} from '@nivo/line'

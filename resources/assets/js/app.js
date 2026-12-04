@@ -1,7 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import {ThemeProvider, createTheme} from '@mui/material/styles'
-import {BrowserRouter} from 'react-router-dom'
+import {createBrowserRouter, RouterProvider} from 'react-router'
 import {ToastContainer} from 'react-toastify'
 
 import {APIProvider} from './contexts/APIContext'
@@ -38,17 +38,22 @@ const darkTheme = createTheme({
     }
 })
 
-root.render(
-    <APIProvider history={history}>
+// One catch-all route renders the whole app, and the app's own <Routes> (partials/Router.js) match the
+// pages inside it. A data router (createBrowserRouter) rather than <BrowserRouter> is what makes
+// useBlocker work, which Ratesheet uses to warn before leaving with unsaved map changes.
+// APIProvider sits inside the router so APIService can navigate (e.g. to /error404)
+const Root = () =>
+    <APIProvider>
         <UserProvider>
-            <BrowserRouter basename='/app'>
-                <ListsProvider>
-                    <ThemeProvider theme={darkTheme}>
-                        <ToastContainer theme='dark'/>
-                        <App />
-                    </ThemeProvider>
-                </ListsProvider>
-            </BrowserRouter>
+            <ListsProvider>
+                <ThemeProvider theme={darkTheme}>
+                    <ToastContainer theme='dark'/>
+                    <App />
+                </ThemeProvider>
+            </ListsProvider>
         </UserProvider>
     </APIProvider>
-)
+
+const router = createBrowserRouter([{path: '*', element: <Root />}], {basename: '/app'})
+
+root.render(<RouterProvider router={router} />)

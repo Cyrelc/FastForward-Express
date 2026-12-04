@@ -1,6 +1,6 @@
 import React from 'react';
 
-import {useHistory} from 'react-router-dom'
+import {useNavigate} from 'react-router'
 
 /**
  * 
@@ -11,15 +11,15 @@ import {useHistory} from 'react-router-dom'
  * @param {url} string string representation of a string if you want to statically set the redirect
  */
 export const LinkCellRenderer = ({renderedCellValue, row, urlPrefix, labelField = null, redirectField = null, url = null}) => {
-    const history = useHistory()
+    const navigate = useNavigate()
 
     const handleClick = () => {
         if(url)
-            history.push(url)
+            navigate(url)
         else if(redirectField)
-            history.push(`${urlPrefix}${row.original[redirectField]}`)
+            navigate(`${urlPrefix}${row.original[redirectField]}`)
         else
-            history.push(`${urlPrefix}${renderedCellValue}`)
+            navigate(`${urlPrefix}${renderedCellValue}`)
     }
 
     return (

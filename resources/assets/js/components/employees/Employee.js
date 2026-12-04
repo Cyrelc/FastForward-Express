@@ -3,7 +3,7 @@ import {Button, ButtonGroup, Col, ListGroup, Nav, Navbar, Tab, Tabs, Row} from '
 import debounce from 'lodash/debounce'
 import {DateTime} from 'luxon'
 import {toast} from 'react-toastify'
-import {useHistory, useLocation} from 'react-router-dom'
+import {useNavigate, useLocation, useParams} from 'react-router'
 
 import ActivityLogTab from '../partials/ActivityLogTab'
 import AdministrationTab from './AdministrationTab'
@@ -32,8 +32,9 @@ export default function Employee(props) {
     const {authenticatedUser} = useUser()
     const contact = useContact()
     const employee = useEmployee()
-    const history = useHistory()
+    const navigate = useNavigate()
     const location = useLocation()
+    const params = useParams()
     const now = DateTime.now().toJSDate()
     const threeMonthsFromNow = DateTime.now().plus({month: 3}).toJSDate()
     const {
@@ -51,7 +52,6 @@ export default function Employee(props) {
 
     useEffect(() => {
         setIsLoading(true)
-        const {match: {params}} = props
         setKey(window.location.hash?.substr(1) || 'basic')
 
         const getCreate = async () => {
@@ -95,7 +95,7 @@ export default function Employee(props) {
             document.title = `Create Employee`
             getCreate()
         }
-    }, [props.match.params.employeeId])
+    }, [params.employeeId])
 
     const setTabKey = tabKey => {
         window.location.hash = tabKey
@@ -156,7 +156,7 @@ export default function Employee(props) {
                 const response = await api.post('/employees', data)
                 toast.success(`Employee successfully created`, {
                     position: 'top-center',
-                    onClose: () => history.push(`/employees/${response.employee_id}`),
+                    onClose: () => navigate(`/employees/${response.employee_id}`),
                 })
             }
             setReadOnly(false)
@@ -196,8 +196,8 @@ export default function Employee(props) {
                             }
                         </ListGroup>
                         <Nav>
-                            <Nav.Link onClick={() => history.push(`/bills?filter[pickup_driver_id]=${employeeId}`)} variant='secondary' >Bills</Nav.Link>
-                            <Nav.Link onClick={() => history.push(`/manifests?filter[driver_id]=${employeeId}`)} variant='secondary' >Manifests</Nav.Link>
+                            <Nav.Link onClick={() => navigate(`/bills?filter[pickup_driver_id]=${employeeId}`)} variant='secondary' >Bills</Nav.Link>
+                            <Nav.Link onClick={() => navigate(`/manifests?filter[driver_id]=${employeeId}`)} variant='secondary' >Manifests</Nav.Link>
                         </Nav>
                     </Fragment>
                 }
@@ -241,13 +241,13 @@ export default function Employee(props) {
             <Row className='justify-content-md-center'>
                 <Col align='center'>
                     <ButtonGroup>
-                        <Button variant='info' disabled={!prevEmployeeId} onClick={() => {setIsLoading(true); history.push(`/employees/${prevEmployeeId}`)}}>
+                        <Button variant='info' disabled={!prevEmployeeId} onClick={() => {setIsLoading(true); navigate(`/employees/${prevEmployeeId}`)}}>
                             <i className='fas fa-arrow-circle-left'></i> Back - {prevEmployeeId}
                         </Button>
                         <Button variant='primary' onClick={storeEmployee} disabled={readOnly}>
                             <i className='fas fa-save'></i> Submit
                         </Button>
-                        <Button variant='info' disabled={!nextEmployeeId} onClick={() => {setIsLoading(true); history.push(`/employees/${nextEmployeeId}`)}}>
+                        <Button variant='info' disabled={!nextEmployeeId} onClick={() => {setIsLoading(true); navigate(`/employees/${nextEmployeeId}`)}}>
                             Next - {nextEmployeeId} <i className='fas fa-arrow-circle-right'></i>
                         </Button>
                     </ButtonGroup>

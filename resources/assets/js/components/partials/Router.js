@@ -1,5 +1,5 @@
 import {lazy, Suspense} from 'react'
-import {Redirect, Route, Switch} from 'react-router-dom'
+import {Navigate, Route, Routes} from 'react-router'
 import {Col, Row} from 'react-bootstrap'
 
 import {useUser} from '../../contexts/UserContext'
@@ -41,86 +41,85 @@ export default function Router(props) {
             <Row className='justify-content-md-center'>
                 <Col md={12}>
                     <Suspense fallback={<LoadingSpinner />}>
-                        <Switch>
-                            <Route exact path='/'>
-                                <Redirect to={props.homePage} />
-                            </Route>
-                            <Route exact path='/error404' component={PageNotFound}></Route>
-                            <Route path='/search' exact component={Search}></Route>
-                            <Route path='/user_settings' exact component={UserSettings}></Route>
+                        {/* Paths ending in /* also match sub-paths, as v5's non-exact routes did (e.g. /bills/create/bulk reaches Bill with billId 'create') */}
+                        <Routes>
+                            <Route path='/' element={<Navigate to={props.homePage} replace />} />
+                            <Route path='/error404' element={<PageNotFound />} />
+                            <Route path='/search' element={<Search />} />
+                            <Route path='/user_settings' element={<UserSettings />} />
                             {frontEndPermissions.accounts.viewAny &&
-                                <Route path='/accounts' exact component={Accounts}></Route>
+                                <Route path='/accounts' element={<Accounts />} />
                             }
                             {frontEndPermissions.accounts.create &&
-                                <Route path='/accounts/create' exact component={Account}></Route>
+                                <Route path='/accounts/create' element={<Account />} />
                             }
                             {frontEndPermissions.accounts.viewAny &&
-                                <Route path='/accounts/:accountId' exact component={Account}></Route>
+                                <Route path='/accounts/:accountId' element={<Account />} />
                             }
                             {frontEndPermissions.appSettings.edit &&
-                                <Route path='/accountsPayable' exact render={routeProps => <AccountsPayableReceivable version='Payable' {...routeProps} />}></Route>
+                                <Route path='/accountsPayable' element={<AccountsPayableReceivable version='Payable' />} />
                             }
                             {frontEndPermissions.appSettings.edit &&
-                                <Route path='/accountsReceivable' exact render={routeProps => <AccountsPayableReceivable version='Receivable' {...routeProps} />}></Route>
+                                <Route path='/accountsReceivable' element={<AccountsPayableReceivable version='Receivable' />} />
                             }
                             {frontEndPermissions.appSettings.edit &&
-                                <Route path='/appSettings' exact component={AppSettings}></Route>
+                                <Route path='/appSettings' element={<AppSettings />} />
                             }
                             {frontEndPermissions.bills.viewAny &&
-                                <Route exact path='/bills' component={Bills}></Route>
+                                <Route path='/bills' element={<Bills />} />
                             }
                             {frontEndPermissions.appSettings.edit &&
-                                <Route path='/bills/trend' component={Charts}></Route>
+                                <Route path='/bills/trend/*' element={<Charts />} />
                             }
                             {frontEndPermissions.bills.create &&
-                                <Route path='/bills/create' exact component={Bill}></Route>
+                                <Route path='/bills/create' element={<Bill />} />
                             }
                             {frontEndPermissions.bills.viewAny &&
-                                <Route path='/bills/:billId' component={Bill}></Route>
+                                <Route path='/bills/:billId/*' element={<Bill />} />
                             }
                             {frontEndPermissions.chargebacks.viewAny &&
-                                <Route path='/chargebacks' exact component={Chargebacks}></Route>
+                                <Route path='/chargebacks' element={<Chargebacks />} />
                             }
                             {frontEndPermissions.bills.dispatch &&
-                                <Route path='/dispatch' component={Dispatch}></Route>
+                                <Route path='/dispatch/*' element={<Dispatch />} />
                             }
                             {frontEndPermissions.appSettings.edit &&
-                                <Route path='/adminDashboard' exact component={AdminDashboard}></Route>
+                                <Route path='/adminDashboard' element={<AdminDashboard />} />
                             }
                             {frontEndPermissions.invoices.viewAny &&
-                                <Route path='/invoices' exact component={Invoices}></Route>
+                                <Route path='/invoices' element={<Invoices />} />
                             }
                             {frontEndPermissions.invoices.create &&
-                                <Route path='/invoices/generate' exact component={GenerateInvoices}></Route>
+                                <Route path='/invoices/generate' element={<GenerateInvoices />} />
                             }
                             {frontEndPermissions.invoices.viewAny &&
-                                <Route path='/invoices/:invoiceId' component={Invoice}></Route>
+                                <Route path='/invoices/:invoiceId/*' element={<Invoice />} />
                             }
                             {frontEndPermissions.employees.viewAll &&
-                                <Route path='/employees' exact component={Employees}></Route>
+                                <Route path='/employees' element={<Employees />} />
                             }
                             {frontEndPermissions.employees.create &&
-                                <Route path='/employees/create' component={Employee}></Route>
+                                <Route path='/employees/create/*' element={<Employee />} />
                             }
                             {frontEndPermissions.employees.viewAny &&
-                                <Route path='/employees/:employeeId' component={Employee}></Route>
+                                <Route path='/employees/:employeeId/*' element={<Employee />} />
                             }
                             {frontEndPermissions.manifests.create &&
-                                <Route path='/manifests/generate' exact component={GenerateManifests}></Route>
+                                <Route path='/manifests/generate' element={<GenerateManifests />} />
                             }
                             {frontEndPermissions.manifests.viewAny &&
-                                <Route path='/manifests/:manifestId' exact component={Manifest}></Route>
+                                <Route path='/manifests/:manifestId' element={<Manifest />} />
                             }
                             {frontEndPermissions.manifests.viewAny &&
-                                <Route path='/manifests' exact component={Manifests}></Route>
+                                <Route path='/manifests' element={<Manifests />} />
                             }
                             {frontEndPermissions.appSettings.edit &&
-                                <Route path='/ratesheets/create' component={Ratesheet}></Route>
+                                <Route path='/ratesheets/create/*' element={<Ratesheet />} />
                             }
                             {frontEndPermissions.appSettings.edit &&
-                                <Route path='/ratesheets/:ratesheetId' component={Ratesheet}></Route>
+                                <Route path='/ratesheets/:ratesheetId/*' element={<Ratesheet />} />
                             }
-                        </Switch>
+                        </Routes>
                     </Suspense>
                 </Col>
             </Row>

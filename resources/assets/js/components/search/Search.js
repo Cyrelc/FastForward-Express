@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react'
 import {Button, Card, FormControl, InputGroup} from 'react-bootstrap'
-import {useHistory, useLocation} from 'react-router-dom'
+import {useNavigate, useLocation} from 'react-router'
 import {useAPI} from '../../contexts/APIContext'
 import {useUser} from '../../contexts/UserContext'
 import {MaterialReactTable, useMaterialReactTable} from 'material-react-table'
@@ -41,7 +41,7 @@ export default function Search(props) {
     const [searchResults, setSearchResults] = useState([])
 
     const api = useAPI()
-    const history = useHistory();
+    const navigate = useNavigate();
     const location = useLocation();
     const {authenticatedUser} = useUser()
 
@@ -83,7 +83,7 @@ export default function Search(props) {
     })
 
     const updateSearchQuery = () => {
-        history.push({search: `query=${searchTerm}`})
+        navigate({search: `query=${searchTerm}`})
     }
 
     useEffect(() => {
@@ -91,7 +91,7 @@ export default function Search(props) {
             setSearchTerm(new URLSearchParams(location.search).get('query') ?? '')
         api.get(`/search${location.search}`).then(response => {
             if(response.length == 1)
-                history.push(response[0].link)
+                navigate(response[0].link)
             setSearchResults(response)
         })
     }, [location.search])

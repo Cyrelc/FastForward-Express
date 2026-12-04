@@ -1,6 +1,6 @@
 import React from 'react'
 import {toast} from 'react-toastify'
-import {useHistory} from 'react-router-dom'
+import {useNavigate} from 'react-router'
 
 import {useAPI} from '../../contexts/APIContext'
 import {useLists} from '../../contexts/ListsContext'
@@ -52,7 +52,7 @@ const initialSort = [{column:'bill_end_date', dir: 'desc'}, {column:'account_num
 
 export default function Invoices(props) {
     const api = useAPI()
-    const history = useHistory()
+    const navigate = useNavigate()
     const lists = useLists()
     const {authenticatedUser, frontEndPermissions} = useUser()
 
@@ -133,11 +133,11 @@ export default function Invoices(props) {
             {title: 'Date Run', field: 'date_run', visible: false}
         ] : [],
         {formatter: 'rowSelection', titleFormatter: 'rowSelection', hozAlign:'center', headerHozAlign: 'center', headerSort: false, print: false, width: 50},
-        {title: 'Invoice ID', field: 'invoice_id', ...configureFakeLink('/invoices/', history.push), sorter: 'number'},
-        {title: 'Account ID', field: 'account_id', ...configureFakeLink('/accounts/', history.push), sorter: 'number'},
+        {title: 'Invoice ID', field: 'invoice_id', ...configureFakeLink('/invoices/', navigate), sorter: 'number'},
+        {title: 'Account ID', field: 'account_id', ...configureFakeLink('/accounts/', navigate), sorter: 'number'},
         // These show (and so sort by) the account number and name, while still linking to the account by its ID
-        {title: 'Account Number', field: 'account_number', ...configureFakeLink('/accounts/', history.push, null, 'account_id'), visible: false},
-        {title: 'Account', field: 'account_name', ...configureFakeLink('/accounts/', history.push, null, 'account_id')},
+        {title: 'Account Number', field: 'account_number', ...configureFakeLink('/accounts/', navigate, null, 'account_id'), visible: false},
+        {title: 'Account', field: 'account_name', ...configureFakeLink('/accounts/', navigate, null, 'account_id')},
         {title: 'First Bill Date', field: 'bill_start_date', visible: false},
         {title: 'Last Bill Date', field: 'bill_end_date'},
         {title: 'Payment Types', field: 'payment_type_list', visible: false},

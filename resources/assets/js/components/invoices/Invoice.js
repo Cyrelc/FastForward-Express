@@ -1,6 +1,7 @@
 import React, {Fragment, useEffect, useState} from 'react'
 import {Badge, Button, ButtonGroup, Col, Container, Dropdown, FormCheck, Nav, Navbar, NavDropdown, Row, Table} from 'react-bootstrap'
-import {LinkContainer} from 'react-router-bootstrap'
+import LinkContainer from '../partials/LinkContainer'
+import {useParams} from 'react-router'
 import {toast} from 'react-toastify'
 
 import PaymentModal from '../partials/Payments/PaymentModal'
@@ -44,7 +45,7 @@ export default function Invoice(props) {
 
     const api = useAPI()
     const {authenticatedUser} = useUser()
-    const {match: {params}} = props
+    const params = useParams()
 
     useEffect(() => {
         getInvoice(params?.invoiceId)

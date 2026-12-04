@@ -1,5 +1,5 @@
 import React, {Fragment, useState} from 'react'
-import {useHistory} from 'react-router-dom'
+import {useNavigate} from 'react-router'
 
 import ChangePasswordModal from '../partials/ChangePasswordModal'
 import Table from '../partials/Table'
@@ -30,7 +30,7 @@ export default function Employees(props) {
     const [showChangePasswordModal, setShowChangePasswordModal] = useState(false)
 
     const api = useAPI()
-    const history = useHistory()
+    const navigate = useNavigate()
     const {frontEndPermissions} = useUser()
 
     const cellContextMenu = (cell) => {
@@ -57,8 +57,8 @@ export default function Employees(props) {
                 width: 50,
             },
         ] : [],
-        {title: 'Employee ID', field: 'employee_id', ...configureFakeLink('/employees/', history.push), sorter: 'number'},
-        {title: 'Employee Number', field: 'employee_number', ...configureFakeLink('/employees/', history.push, null, 'employee_id')},
+        {title: 'Employee ID', field: 'employee_id', ...configureFakeLink('/employees/', navigate), sorter: 'number'},
+        {title: 'Employee Number', field: 'employee_number', ...configureFakeLink('/employees/', navigate, null, 'employee_id')},
         {title: 'Employee Name', field: 'employee_name'},
         {title: 'Primary Phone', field: 'primary_phone', headerSort: false, formatter: (cell) => {
             const cleaned = ('' + cell.getValue()).replace(/\D/g, '')

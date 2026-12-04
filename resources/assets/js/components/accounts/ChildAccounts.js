@@ -1,6 +1,6 @@
 import React from 'react'
 import {Card, Col, Row} from 'react-bootstrap'
-import { LinkContainer } from 'react-router-bootstrap'
+import LinkContainer from '../partials/LinkContainer'
 
 export default function ChildAccounts(props) {
     return (

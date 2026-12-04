@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useReducer, useRef, useState} from 'react'
 import {Badge, Button, ButtonGroup, Col, Dropdown, FormCheck, Modal, Navbar, NavDropdown, OverlayTrigger, ProgressBar, Row, Tab, Tabs, Tooltip} from 'react-bootstrap'
-import {useHistory, useLocation} from 'react-router-dom'
-import {LinkContainer} from 'react-router-bootstrap'
+import {useNavigate, useLocation, useParams} from 'react-router'
+import LinkContainer from '../partials/LinkContainer'
 import debounce from 'lodash/debounce'
 import {toast} from 'react-toastify'
 
@@ -43,10 +43,10 @@ export default function Bill(props) {
     const {packageIsMinimum, packageIsPallet, packageArray, requireProofOfDelivery, useImperial} = packages
 
     const api = useAPI()
-    const {match: {params}} = props
+    const params = useParams()
     const lists = useLists()
     const location = useLocation()
-    const history = useHistory()
+    const navigate = useNavigate()
     const queryParams = new URLSearchParams(location.search)
     const {authenticatedUser} = useUser()
     const {front_end_permissions: frontEndPermissions} = authenticatedUser
@@ -281,7 +281,7 @@ export default function Bill(props) {
             toast.error("Can't copy a bill that doesn't exist... how did you even get this menu!?!?")
             return
         }
-        history.push(`/bills/create?copy_from=${billId}`)
+        navigate(`/bills/create?copy_from=${billId}`)
     }
 
     const debounceSetPickupTimeExpected = useCallback(debounce((value) => {
