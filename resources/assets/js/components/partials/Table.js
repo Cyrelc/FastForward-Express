@@ -2,7 +2,6 @@ import React, {Fragment, useEffect, useRef, useState} from 'react'
 import {Alert, Button, ButtonGroup, Card, Col, Container, Dropdown, FormControl, InputGroup, Row, Modal} from 'react-bootstrap'
 import Select from 'react-select'
 import {useHistory, useLocation} from 'react-router-dom'
-import queryString from 'query-string'
 import {TabulatorFull as Tabulator} from 'tabulator-tables'
 import {toast} from 'react-toastify'
 
@@ -63,26 +62,32 @@ const Submenu = ({title, style, children}) =>
 const filterKey = filter => `filter[${filter.db_field}]`
 
 // Only the filter params, in a stable (sorted) order, so draft and applied queries can be compared
+// Repeated keys (filter[x]=1&filter[x]=2) are joined with commas, matching how filters store multiple values
+const paramValue = (params, key) => params.getAll(key).join(',')
+
+// Sorted so the same set of filters always gives the same string
+const stringifyParams = params => {
+    const sorted = new URLSearchParams()
+    Object.keys(params).sort().forEach(key => sorted.append(key, params[key]))
+    return sorted.toString()
+}
+
 const normalizeFilterQuery = query => {
-    const parsed = queryString.parse(query ?? '')
+    const parsed = new URLSearchParams(query ?? '')
     const filterParams = {}
-    Object.keys(parsed).forEach(key => {
+    for(const key of new Set(parsed.keys()))
         if(key.startsWith('filter['))
-            filterParams[key] = Array.isArray(parsed[key]) ? parsed[key].join(',') : parsed[key]
-    })
-    return queryString.stringify(filterParams)
+            filterParams[key] = paramValue(parsed, key)
+    return stringifyParams(filterParams)
 }
 
 const filtersFromQuery = (filterDefinitions, query) => {
-    const parsed = queryString.parse(query ?? '')
-    return filterDefinitions.map(filter => {
-        const value = parsed[filterKey(filter)]
-        return {
-            ...filter,
-            active: value !== undefined,
-            value: Array.isArray(value) ? value.join(',') : (value ?? ''),
-        }
-    })
+    const parsed = new URLSearchParams(query ?? '')
+    return filterDefinitions.map(filter => ({
+        ...filter,
+        active: parsed.has(filterKey(filter)),
+        value: paramValue(parsed, filterKey(filter)),
+    }))
 }
 
 // The value a filter starts with when the user adds it, so what the filter shows is what gets applied
@@ -291,7 +296,7 @@ export default function Table(props) {
             if(filter.active && filter.value)
                 activeFilters[filterKey(filter)] = filter.value
         })
-        return queryString.stringify(activeFilters)
+        return stringifyParams(activeFilters)
     }
 
     const appliedQuery = normalizeFilterQuery(location.search)
