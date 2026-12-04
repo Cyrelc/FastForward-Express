@@ -149,7 +149,7 @@ class AccountController extends Controller {
         $accountRepo = new Repos\AccountRepo();
         $queryRepo = new Repos\QueryRepo();
 
-        if(count($user->isAccountUser()) > 0)
+        if($user->isAccountUser())
             $model = $accountRepo->ListAll($user, $user->can('viewChildAccounts', $accountRepo->GetById($user->accountUsers[0]->account_id)));
         else if($user->employee || $user->hasRole('superAdmin'))
             $model = $accountRepo->ListAll(null);
